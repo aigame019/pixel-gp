@@ -1,0 +1,3918 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>بكسل جي بي | PIXEL GP</title>
+  <style>
+    /* لوحة الألوان المحدودة (16 لوناً متناسقاً) */
+    :root {
+      --c-ink: #181425;
+      --c-asphalt-dark: #2e313d;
+      --c-asphalt: #434857;
+      --c-asphalt-light: #636c82;
+      --c-white: #f4f4ee;
+      --c-red: #e33b44;
+      --c-red-dark: #961f33;
+      --c-grass-dark: #245c3e;
+      --c-grass: #38874b;
+      --c-grass-light: #68b548;
+      --c-sand-dark: #a86d3b;
+      --c-sand: #dfa461;
+      --c-yellow: #f7cb38;
+      --c-orange: #ec722e;
+      --c-blue: #2e78c7;
+      --c-cyan: #62d2e8;
+      --font-ar: 'Tahoma', 'Segoe UI', 'Arial', sans-serif;
+      --font-mono: 'Courier New', 'Lucida Console', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--c-ink);
+      color: var(--c-white);
+      font-family: var(--font-ar);
+      touch-action: none;
+    }
+
+    html[lang="en"] body {
+      font-family: var(--font-mono);
+      letter-spacing: 0.4px;
+    }
+
+    /* حاوية اللعبة تملأ الشاشة بالكامل */
+    #game-wrap {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--c-ink);
+    }
+
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: -moz-crisp-edges;
+      image-rendering: -webkit-crisp-edges;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* نمط الصناديق والأزرار بأسلوب البكسل */
+    .px-box {
+      background: rgba(24, 20, 37, 0.92);
+      border: 3px solid var(--c-white);
+      box-shadow:
+        0 0 0 3px var(--c-ink),
+        4px 4px 0 3px var(--c-ink);
+    }
+
+    .px-pill {
+      background: rgba(24, 20, 37, 0.88);
+      border: 2px solid var(--c-asphalt-light);
+      box-shadow:
+        0 0 0 2px var(--c-ink),
+        3px 3px 0 2px var(--c-ink);
+    }
+
+    .px-btn {
+      appearance: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 800;
+      color: var(--c-white);
+      background: var(--c-asphalt);
+      border: 3px solid var(--c-white);
+      box-shadow:
+        0 0 0 2px var(--c-ink),
+        0 4px 0 2px var(--c-ink);
+      padding: 10px 18px;
+      font-size: 15px;
+      line-height: 1.1;
+      transition: transform 0.05s steps(1), box-shadow 0.05s steps(1), background 0.08s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .px-btn:hover {
+      background: var(--c-asphalt-light);
+    }
+
+    .px-btn:active {
+      transform: translateY(3px);
+      box-shadow:
+        0 0 0 2px var(--c-ink),
+        0 1px 0 2px var(--c-ink);
+    }
+
+    .px-btn.primary {
+      background: var(--c-red);
+      border-color: var(--c-yellow);
+      color: var(--c-white);
+      font-size: 18px;
+      padding: 13px 28px;
+      text-shadow: 2px 2px 0 var(--c-ink);
+    }
+
+    .px-btn.primary:hover {
+      background: var(--c-orange);
+    }
+
+    .px-btn.success {
+      background: var(--c-grass);
+      border-color: var(--c-white);
+      text-shadow: 2px 2px 0 var(--c-ink);
+    }
+
+    .px-btn.success:hover {
+      background: var(--c-grass-light);
+    }
+
+    .px-btn.icon-btn {
+      padding: 6px 10px;
+      font-size: 13px;
+      border-width: 2px;
+      min-width: 36px;
+      height: 34px;
+      background: rgba(46, 49, 61, 0.92);
+      border-color: var(--c-asphalt-light);
+    }
+
+    .px-btn.icon-btn:hover {
+      border-color: var(--c-white);
+      background: var(--c-asphalt);
+    }
+
+    .px-btn.icon-btn.active {
+      border-color: var(--c-yellow);
+      color: var(--c-yellow);
+    }
+
+    .px-btn.icon-btn.muted {
+      border-color: var(--c-red);
+      color: var(--c-red);
+    }
+
+    .num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* شريط المعلومات العلوي أثناء اللعب (HUD) */
+    #hud {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    #hud-top {
+      position: absolute;
+      top: max(10px, env(safe-area-inset-top));
+      left: max(12px, env(safe-area-inset-left));
+      right: max(12px, env(safe-area-inset-right));
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: nowrap;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .hud-card {
+      padding: 6px 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 72px;
+    }
+
+    .hud-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--c-sand);
+      text-transform: uppercase;
+      line-height: 1.1;
+      margin-bottom: 2px;
+    }
+
+    .hud-val {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--c-white);
+      line-height: 1.05;
+      text-shadow: 2px 2px 0 var(--c-ink);
+    }
+
+    #hud-pos-card {
+      border-color: var(--c-yellow);
+      min-width: 82px;
+      text-align: center;
+    }
+
+    #hud-pos {
+      color: var(--c-yellow);
+      font-size: 20px;
+    }
+
+    #hud-time-card {
+      text-align: center;
+      min-width: 146px;
+    }
+
+    .hud-sub {
+      font-size: 11px;
+      color: var(--c-cyan);
+      margin-top: 2px;
+      font-weight: 700;
+    }
+
+    #hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    /* شريط عداد السرعة السفلي */
+    #hud-speed-box {
+      position: absolute;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      inset-inline-end: max(14px, env(safe-area-inset-right));
+      padding: 8px 12px;
+      min-width: 128px;
+      text-align: center;
+    }
+
+    #hud-speed-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 5px;
+      direction: ltr;
+    }
+
+    #hud-speed {
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--c-white);
+      text-shadow: 2px 2px 0 var(--c-ink);
+      line-height: 1;
+    }
+
+    #hud-unit {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--c-sand);
+    }
+
+    #rpm-bar {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 2px;
+      margin-top: 6px;
+      height: 9px;
+      direction: ltr;
+    }
+
+    .rpm-seg {
+      background: var(--c-asphalt-dark);
+      border: 1px solid var(--c-ink);
+    }
+
+    .rpm-seg.on-low { background: var(--c-grass-light); }
+    .rpm-seg.on-mid { background: var(--c-yellow); }
+    .rpm-seg.on-high { background: var(--c-red); }
+
+    #hud-speed-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 5px;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--c-asphalt-light);
+    }
+
+    #drift-lamp {
+      padding: 1px 5px;
+      background: var(--c-asphalt-dark);
+      color: var(--c-asphalt-light);
+      border: 1px solid var(--c-ink);
+    }
+
+    #drift-lamp.active {
+      background: var(--c-orange);
+      color: var(--c-white);
+    }
+
+    /* خريطة الحلبة المصغرة */
+    #minimap-box {
+      position: absolute;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      inset-inline-start: max(14px, env(safe-area-inset-left));
+      padding: 5px;
+      background: rgba(24, 20, 37, 0.84);
+      border: 2px solid var(--c-asphalt-light);
+      box-shadow: 0 0 0 2px var(--c-ink), 3px 3px 0 2px var(--c-ink);
+    }
+
+    #minimap-canvas {
+      display: block;
+      width: 132px;
+      height: 88px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* تنبيهات منتصف الشاشة (عد تنازلي / لفة أخيرة / اتجاه خاطئ) */
+    #center-banner {
+      position: absolute;
+      top: 24%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    #countdown-lights {
+      display: inline-flex;
+      gap: 10px;
+      padding: 8px 14px;
+      background: var(--c-ink);
+      border: 3px solid var(--c-asphalt-light);
+      box-shadow: 0 4px 0 var(--c-ink);
+      margin-bottom: 10px;
+    }
+
+    .sig-light {
+      width: 22px;
+      height: 22px;
+      background: var(--c-asphalt-dark);
+      border: 2px solid var(--c-asphalt-light);
+    }
+
+    .sig-light.red {
+      background: var(--c-red);
+      border-color: var(--c-white);
+      box-shadow: inset -3px -3px 0 var(--c-red-dark);
+    }
+
+    .sig-light.green {
+      background: var(--c-grass-light);
+      border-color: var(--c-white);
+      box-shadow: inset -3px -3px 0 var(--c-grass-dark);
+    }
+
+    #callout-text {
+      font-size: clamp(20px, 5vw, 44px);
+      font-weight: 900;
+      color: var(--c-yellow);
+      text-shadow:
+        3px 0 0 var(--c-ink),
+        -3px 0 0 var(--c-ink),
+        0 3px 0 var(--c-ink),
+        0 -3px 0 var(--c-ink),
+        5px 5px 0 var(--c-ink);
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+
+    #wrong-way {
+      position: absolute;
+      top: 15%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--c-red);
+      color: var(--c-white);
+      border: 3px solid var(--c-yellow);
+      box-shadow: 0 0 0 2px var(--c-ink), 4px 4px 0 2px var(--c-ink);
+      padding: 6px 16px;
+      font-size: 16px;
+      font-weight: 900;
+      z-index: 16;
+      animation: blinkStep 0.45s steps(2, start) infinite;
+      pointer-events: none;
+    }
+
+    @keyframes blinkStep {
+      to { opacity: 0.25; }
+    }
+
+    /* أزرار اللمس للجوال */
+    #touch-controls {
+      position: absolute;
+      inset: auto 0 max(12px, env(safe-area-inset-bottom)) 0;
+      padding: 0 max(14px, env(safe-area-inset-left));
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      pointer-events: none;
+      z-index: 20;
+      direction: ltr;
+    }
+
+    .touch-cluster {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .touch-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .t-btn {
+      pointer-events: auto;
+      width: 68px;
+      height: 68px;
+      background: rgba(24, 20, 37, 0.72);
+      border: 3px solid rgba(244, 244, 238, 0.85);
+      box-shadow: 0 4px 0 var(--c-ink);
+      color: var(--c-white);
+      font-family: inherit;
+      font-size: 24px;
+      font-weight: 900;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      touch-action: none;
+    }
+
+    .t-btn small {
+      font-size: 9px;
+      margin-top: 2px;
+      color: var(--c-sand);
+    }
+
+    .t-btn.gas {
+      width: 76px;
+      height: 92px;
+      background: rgba(56, 135, 75, 0.78);
+      border-color: var(--c-grass-light);
+    }
+
+    .t-btn.brake {
+      width: 62px;
+      height: 52px;
+      background: rgba(150, 31, 51, 0.78);
+      border-color: var(--c-red);
+      font-size: 16px;
+    }
+
+    .t-btn.drift {
+      width: 62px;
+      height: 46px;
+      background: rgba(236, 114, 46, 0.78);
+      border-color: var(--c-yellow);
+      font-size: 12px;
+    }
+
+    .t-btn.pressed {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--c-ink);
+      filter: brightness(1.25);
+    }
+
+    body.touch-on #hud-speed-box {
+      bottom: calc(max(14px, env(safe-area-inset-bottom)) + 114px);
+    }
+
+    body.touch-on #minimap-box {
+      bottom: calc(max(14px, env(safe-area-inset-bottom)) + 90px);
+    }
+
+    /* الشاشات المنبثقة (البداية / الإيقاف / النهاية) */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(24, 20, 37, 0.45);
+    }
+
+    .panel {
+      width: min(620px, 100%);
+      max-height: 94dvh;
+      overflow-y: auto;
+      padding: 18px 20px;
+      position: relative;
+    }
+
+    .panel-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .checkered-bar {
+      height: 10px;
+      width: 100%;
+      margin: 10px 0 14px;
+      border: 2px solid var(--c-ink);
+      background-image:
+        linear-gradient(45deg, var(--c-white) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--c-white) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--c-white) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--c-white) 75%);
+      background-size: 10px 10px;
+      background-position: 0 0, 0 5px, 5px -5px, -5px 0;
+      background-color: var(--c-ink);
+    }
+
+    .game-title-wrap {
+      text-align: center;
+      margin-bottom: 4px;
+    }
+
+    .badge-tag {
+      display: inline-block;
+      background: var(--c-red);
+      color: var(--c-yellow);
+      border: 2px solid var(--c-yellow);
+      padding: 2px 10px;
+      font-size: 11px;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+
+    .game-title {
+      font-size: clamp(28px, 6vw, 44px);
+      font-weight: 900;
+      color: var(--c-white);
+      text-shadow:
+        3px 3px 0 var(--c-red),
+        6px 6px 0 var(--c-ink);
+      line-height: 1.08;
+    }
+
+    .game-subtitle {
+      font-size: 13px;
+      color: var(--c-cyan);
+      margin-top: 6px;
+      font-weight: 700;
+    }
+
+    .section-heading {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--c-sand);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* بطاقات اختيار الحلبات */
+    .track-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .track-card {
+      cursor: pointer;
+      background: var(--c-asphalt-dark);
+      border: 3px solid var(--c-asphalt-light);
+      box-shadow: 3px 3px 0 var(--c-ink);
+      padding: 8px;
+      text-align: center;
+      transition: transform 0.06s steps(1), border-color 0.08s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .track-card:hover {
+      border-color: var(--c-white);
+      transform: translateY(-2px);
+    }
+
+    .track-card.selected {
+      background: var(--c-asphalt);
+      border-color: var(--c-yellow);
+      box-shadow: 0 0 0 2px var(--c-ink), 4px 4px 0 var(--c-ink);
+    }
+
+    .track-thumb {
+      width: 100%;
+      aspect-ratio: 3 / 2;
+      background: var(--c-ink);
+      border: 2px solid var(--c-ink);
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      display: block;
+    }
+
+    .track-name {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--c-white);
+      line-height: 1.2;
+    }
+
+    .track-diff {
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border: 1px solid var(--c-ink);
+    }
+
+    .diff-easy { background: var(--c-grass); color: var(--c-white); }
+    .diff-med { background: var(--c-orange); color: var(--c-white); }
+    .diff-hard { background: var(--c-red); color: var(--c-yellow); }
+
+    .track-best {
+      font-size: 10px;
+      color: var(--c-cyan);
+      font-weight: 700;
+    }
+
+    /* شريط بدء اللعب ودليل التحكم */
+    .start-actions {
+      display: flex;
+      justify-content: center;
+      margin: 10px 0 12px;
+    }
+
+    .controls-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px 14px;
+      background: var(--c-asphalt-dark);
+      border: 2px solid var(--c-asphalt-light);
+      padding: 8px 10px;
+      font-size: 11px;
+      color: var(--c-white);
+    }
+
+    .ctrl-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .kbd {
+      background: var(--c-white);
+      color: var(--c-ink);
+      font-family: var(--font-mono);
+      font-weight: 900;
+      font-size: 10px;
+      padding: 1px 5px;
+      border: 1px solid var(--c-ink);
+      box-shadow: 0 2px 0 var(--c-asphalt-light);
+      direction: ltr;
+    }
+
+    /* شاشة النهاية */
+    .finish-hero {
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    #finish-trophy {
+      display: block;
+      margin: 0 auto 6px;
+      width: 48px;
+      height: 48px;
+      image-rendering: pixelated;
+    }
+
+    .finish-pos {
+      font-size: clamp(26px, 5vw, 38px);
+      font-weight: 900;
+      color: var(--c-yellow);
+      text-shadow: 3px 3px 0 var(--c-ink);
+    }
+
+    .new-record-badge {
+      display: inline-block;
+      margin-top: 5px;
+      background: var(--c-grass);
+      color: var(--c-yellow);
+      border: 2px solid var(--c-yellow);
+      padding: 2px 10px;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .stat-box {
+      background: var(--c-asphalt-dark);
+      border: 2px solid var(--c-asphalt-light);
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .stat-box .hud-val {
+      font-size: 18px;
+      color: var(--c-cyan);
+    }
+
+    .standings-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+
+    .standings-table th,
+    .standings-table td {
+      padding: 7px 8px;
+      border-bottom: 2px solid var(--c-ink);
+      text-align: start;
+    }
+
+    .standings-table th {
+      background: var(--c-ink);
+      color: var(--c-sand);
+      font-size: 11px;
+    }
+
+    .standings-table tr {
+      background: var(--c-asphalt-dark);
+    }
+
+    .standings-table tr.is-player {
+      background: var(--c-asphalt);
+      outline: 2px solid var(--c-yellow);
+      outline-offset: -2px;
+      font-weight: 900;
+    }
+
+    .car-dot {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border: 2px solid var(--c-ink);
+      vertical-align: middle;
+      margin-inline-end: 6px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .pause-panel {
+      width: min(360px, 100%);
+      text-align: center;
+    }
+
+    .pause-panel .btn-row {
+      flex-direction: column;
+      margin-top: 14px;
+    }
+
+    /* تحسين العرض على الشاشات الصغيرة */
+    @media (max-width: 640px) {
+      .panel {
+        padding: 13px 12px;
+      }
+
+      .track-grid {
+        gap: 6px;
+      }
+
+      .track-card {
+        padding: 5px;
+      }
+
+      .track-name {
+        font-size: 11px;
+      }
+
+      .hud-card {
+        padding: 4px 7px;
+        min-width: 56px;
+      }
+
+      #hud-pos-card {
+        min-width: 62px;
+      }
+
+      #hud-time-card {
+        min-width: 106px;
+      }
+
+      .hud-val {
+        font-size: 14px;
+      }
+
+      #hud-pos {
+        font-size: 15px;
+      }
+
+      .hud-sub {
+        font-size: 9px;
+      }
+
+      #minimap-canvas {
+        width: 98px;
+        height: 66px;
+      }
+
+      #hud-speed-box {
+        padding: 5px 8px;
+        min-width: 98px;
+      }
+
+      #hud-speed {
+        font-size: 20px;
+      }
+
+      .px-btn.icon-btn {
+        padding: 4px 6px;
+        min-width: 30px;
+        height: 29px;
+        font-size: 11px;
+      }
+
+      .t-btn {
+        width: 60px;
+        height: 60px;
+        font-size: 22px;
+      }
+
+      .t-btn.gas {
+        width: 68px;
+        height: 82px;
+      }
+
+      .t-btn.brake {
+        width: 56px;
+        height: 46px;
+      }
+
+      .t-btn.drift {
+        width: 56px;
+        height: 40px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="game-wrap">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- واجهة المعلومات أثناء السباق -->
+    <div id="hud" class="hidden">
+      <div id="hud-top">
+        <div class="hud-group">
+          <div id="hud-pos-card" class="px-pill hud-card">
+            <span class="hud-label" data-i18n="posLabel">الترتيب</span>
+            <span id="hud-pos" class="hud-val">الرابع</span>
+          </div>
+          <div class="px-pill hud-card">
+            <span class="hud-label" data-i18n="lapLabel">اللفة</span>
+            <span id="hud-lap" class="hud-val num">1/3</span>
+          </div>
+        </div>
+
+        <div id="hud-time-card" class="px-pill hud-card">
+          <span class="hud-label" data-i18n="timeLabel">الوقت</span>
+          <span id="hud-time" class="hud-val num">00:00.00</span>
+          <span class="hud-sub"><span data-i18n="bestShort">الأفضل</span>: <span id="hud-best" class="num">--:--.--</span></span>
+        </div>
+
+        <div id="hud-actions">
+          <button id="btn-lang-hud" class="px-btn icon-btn" title="AR / EN">EN</button>
+          <button id="btn-touch-toggle" class="px-btn icon-btn" title="Touch Controls">PAD</button>
+          <button id="btn-mute-hud" class="px-btn icon-btn" title="Sound">SFX</button>
+          <button id="btn-restart-hud" class="px-btn icon-btn" title="Restart">&#x21BB;</button>
+          <button id="btn-pause-hud" class="px-btn icon-btn" title="Pause">II</button>
+        </div>
+      </div>
+
+      <div id="wrong-way" class="hidden" data-i18n="wrongWay">اتجاه خاطئ!</div>
+
+      <div id="center-banner" class="hidden">
+        <div id="countdown-lights" class="hidden">
+          <span class="sig-light" id="sig-0"></span>
+          <span class="sig-light" id="sig-1"></span>
+          <span class="sig-light" id="sig-2"></span>
+        </div>
+        <div id="callout-text"></div>
+      </div>
+
+      <div id="minimap-box">
+        <canvas id="minimap-canvas" width="132" height="88"></canvas>
+      </div>
+
+      <div id="hud-speed-box" class="px-pill">
+        <div id="hud-speed-row">
+          <span id="hud-speed" class="num">0</span>
+          <span id="hud-unit" data-i18n="kmh">كم/س</span>
+        </div>
+        <div id="rpm-bar"></div>
+        <div id="hud-speed-meta">
+          <span id="hud-gear" class="num">G1</span>
+          <span id="drift-lamp" data-i18n="driftTag">انزلاق</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- أزرار التحكم باللمس للجوال -->
+    <div id="touch-controls" class="hidden">
+      <div class="touch-cluster">
+        <button class="t-btn" data-key="left" aria-label="Left">&#9664;</button>
+        <button class="t-btn" data-key="right" aria-label="Right">&#9654;</button>
+      </div>
+      <div class="touch-cluster">
+        <div class="touch-col">
+          <button class="t-btn drift" data-key="drift" aria-label="Drift">
+            <span data-i18n="touchDrift">درفت</span>
+          </button>
+          <button class="t-btn brake" data-key="down" aria-label="Brake">
+            &#9660;<small data-i18n="touchBrake">فرامل</small>
+          </button>
+        </div>
+        <button class="t-btn gas" data-key="up" aria-label="Gas">
+          &#9650;<small data-i18n="touchGas">تسارع</small>
+        </button>
+      </div>
+    </div>
+
+    <!-- شاشة البداية -->
+    <div id="screen-start" class="overlay">
+      <div class="px-box panel">
+        <div class="panel-top-bar">
+          <span class="badge-tag" id="start-laps-tag">3 لفات • 16 لونًا</span>
+          <div style="display:flex; gap:6px;">
+            <button id="btn-lang-start" class="px-btn icon-btn">EN</button>
+            <button id="btn-mute-start" class="px-btn icon-btn">SFX</button>
+          </div>
+        </div>
+
+        <div class="game-title-wrap">
+          <h1 class="game-title" data-i18n="title">بكسل جي بي</h1>
+          <p class="game-subtitle" data-i18n="subtitle">سباق أركيد علوي بأسلوب البكسل آرت</p>
+        </div>
+
+        <div class="checkered-bar"></div>
+
+        <div class="section-heading">
+          <span data-i18n="chooseTrack">اختر الحلبة</span>
+          <span id="selected-track-info" style="color:var(--c-yellow);"></span>
+        </div>
+        <div id="track-grid" class="track-grid"></div>
+
+        <div class="start-actions">
+          <button id="btn-start-race" class="px-btn primary" data-i18n="startRace">ابدأ السباق</button>
+        </div>
+
+        <div class="controls-strip">
+          <span class="ctrl-item"><span class="kbd">WASD</span> / <span class="kbd">&#8592;&#8593;&#8595;&#8594;</span> <span data-i18n="ctrlDrive">قيادة</span></span>
+          <span class="ctrl-item"><span class="kbd">SPACE</span> <span data-i18n="ctrlDrift">درفت</span></span>
+          <span class="ctrl-item"><span class="kbd">R</span> <span data-i18n="ctrlRestart">إعادة</span></span>
+          <span class="ctrl-item"><span class="kbd">P</span> <span data-i18n="ctrlPause">إيقاف</span></span>
+          <span class="ctrl-item"><span class="kbd">M</span> <span data-i18n="ctrlMute">صوت</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- شاشة الإيقاف المؤقت -->
+    <div id="screen-pause" class="overlay hidden">
+      <div class="px-box panel pause-panel">
+        <h2 class="game-title" style="font-size:28px;" data-i18n="paused">إيقاف مؤقت</h2>
+        <div class="checkered-bar"></div>
+        <div class="btn-row">
+          <button id="btn-resume" class="px-btn primary" data-i18n="resume">استئناف</button>
+          <button id="btn-restart-pause" class="px-btn" data-i18n="restart">إعادة السباق</button>
+          <button id="btn-menu-pause" class="px-btn" data-i18n="menu">القائمة الرئيسية</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- شاشة نهاية السباق -->
+    <div id="screen-finish" class="overlay hidden">
+      <div class="px-box panel">
+        <div class="finish-hero">
+          <canvas id="finish-trophy" width="16" height="16"></canvas>
+          <div id="finish-pos-text" class="finish-pos">المركز الأول!</div>
+          <div id="finish-track-name" style="font-size:12px;color:var(--c-sand);margin-top:2px;font-weight:700;"></div>
+          <div id="finish-record-badge" class="new-record-badge hidden" data-i18n="newRecord">رقم قياسي جديد!</div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="hud-label" data-i18n="totalTime">الوقت الكلي</div>
+            <div id="finish-total-time" class="hud-val num">00:00.00</div>
+          </div>
+          <div class="stat-box">
+            <div class="hud-label" data-i18n="bestLap">أفضل لفة</div>
+            <div id="finish-best-lap" class="hud-val num">00:00.00</div>
+          </div>
+        </div>
+
+        <table class="standings-table">
+          <thead>
+            <tr>
+              <th data-i18n="colRank">#</th>
+              <th data-i18n="colDriver">المتسابق</th>
+              <th data-i18n="colBest">أفضل لفة</th>
+              <th data-i18n="colTime">الوقت</th>
+            </tr>
+          </thead>
+          <tbody id="standings-body"></tbody>
+        </table>
+
+        <div class="btn-row">
+          <button id="btn-play-again" class="px-btn primary" data-i18n="playAgain">إعادة السباق</button>
+          <button id="btn-next-track" class="px-btn success" data-i18n="nextTrack">الحلبة التالية</button>
+          <button id="btn-menu-finish" class="px-btn" data-i18n="menu">القائمة</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    'use strict';
+
+    /* =========================================================================
+       1. الإعدادات الرئيسية (CONFIG) — عدّل السرعة والألوان وعدد اللفات هنا
+       ========================================================================= */
+    const CONFIG = {
+      defaultLang: 'ar',        // اللغة الافتراضية: 'ar' أو 'en'
+      laps: 3,                  // عدد لفات السباق
+      tileSize: 24,             // حجم البلاطة بالبكسل الافتراضي
+      virtualHeight: 312,       // الارتفاع الافتراضي للرسم (دقة البكسل آرت)
+      mobileVirtualHeight: 370, // ارتفاع أوسع قليلاً على الجوال لرؤية المنعطفات
+      speedDisplayScale: 0.92,  // معامل تحويل السرعة إلى كم/س على العداد
+      maxParticles: 180,        // الحد الأقصى لجزيئات الغبار والشرر
+
+      // لوحة الألوان المحدودة (16 لوناً بالضبط)
+      palette: {
+        ink:          '#181425', // 1. حدود وظلال داكنة وإطارات
+        asphaltDark:  '#2e313d', // 2. أسفلت داكن وآثار انزلاق
+        asphalt:      '#434857', // 3. لون الأسفلت الرئيسي
+        asphaltLight: '#636c82', // 4. إضاءة الأسفلت والمعادن
+        white:        '#f4f4ee', // 5. أبيض كريمي للحواف والنصوص
+        red:          '#e33b44', // 6. سيارة اللاعب والحواف الحمراء
+        redDark:      '#961f33', // 7. ظل الأحمر
+        grassDark:    '#245c3e', // 8. عشب داكن وظل الأشجار
+        grass:        '#38874b', // 9. عشب أخضر رئيسي
+        grassLight:   '#68b548', // 10. عشب مضيء
+        sandDark:     '#a86d3b', // 11. تراب داكن وصخور وجذوع
+        sand:         '#dfa461', // 12. رمل وحصى وغبار
+        yellow:       '#f7cb38', // 13. سيارة المنافس 1 والذهب
+        orange:       '#ec722e', // 14. سيارة المنافس 3 وأعلام
+        blue:         '#2e78c7', // 15. سيارة المنافس 2 والماء
+        cyan:         '#62d2e8', // 16. لمعة الماء والزجاج
+      },
+
+      // ألوان السيارات (مشتقة من لوحة الألوان)
+      cars: {
+        player: { body: 'red',    shade: 'redDark',      stripe: 'white',  helmet: 'yellow', livery: 'center' },
+        ai1:    { body: 'yellow', shade: 'orange',       stripe: 'ink',    helmet: 'red',    livery: 'twin'   },
+        ai2:    { body: 'blue',   shade: 'ink',          stripe: 'cyan',   helmet: 'white',  livery: 'center' },
+        ai3:    { body: 'orange', shade: 'redDark',      stripe: 'yellow', helmet: 'cyan',   livery: 'side'   },
+      },
+
+      // إعدادات الفيزياء والتحكم
+      physics: {
+        maxSpeed: 238,        // أقصى سرعة على الأسفلت (بكسل/ثانية)
+        reverseSpeed: 84,     // أقصى سرعة للخلف
+        accel: 205,           // التسارع
+        brakeForce: 275,      // قوة الفرامل
+        rollingDrag: 62,      // احتكاك طبيعي عند ترك دواسة التسارع
+        turnRate: 3.05,       // سرعة الانعطاف العادي (راديان/ثانية)
+        driftTurnBoost: 1.28, // زيادة الانعطاف أثناء الفرامل اليدوية (Drift)
+        normalGrip: 12.2,     // تماسك جانبي عادي (أعلى = انزلاق أقل)
+        driftGrip: 4.4,       // تماسك جانبي عند الضغط على مسافة (Drift)
+        driftDrag: 0.24,      // تباطؤ خفيف أثناء الدرفت
+        curbSpeedFactor: 0.96,// معامل السرعة على الحواف الحمراء والبيضاء
+        sandSpeedFactor: 0.66,// معامل السرعة على الرمل/الحصى
+        grassSpeedFactor: 0.50,// معامل السرعة على العشب
+        wallBounce: 0.34,     // ارتداد التصادم بالحواجز
+        carRadius: 9,         // نصف قطر التصادم للسيارة
+      },
+
+      // إعدادات الذكاء الاصطناعي (نسب من سرعة اللاعب)
+      ai: {
+        skillFactors: [0.95, 0.90, 0.85], // سرعة المنافسين الثلاثة
+        rubberBandStrength: 0.045,        // موازنة خفيفة لإبقاء السباق ممتعاً
+      },
+
+      // إعدادات الصوت
+      audio: {
+        enabled: true,
+        masterVolume: 0.28,
+      },
+    };
+
+    const P = CONFIG.palette;
+
+    /* =========================================================================
+       2. النصوص والترجمة (العربية / الإنجليزية)
+       ========================================================================= */
+    const TEXT = {
+      ar: {
+        title: 'بكسل جي بي',
+        subtitle: 'سباق أركيد علوي بأسلوب البكسل آرت',
+        chooseTrack: 'اختر الحلبة',
+        startRace: 'ابدأ السباق',
+        posLabel: 'الترتيب',
+        lapLabel: 'اللفة',
+        timeLabel: 'الوقت',
+        bestShort: 'الأفضل',
+        kmh: 'كم/س',
+        driftTag: 'درفت',
+        wrongWay: 'اتجاه خاطئ!',
+        paused: 'إيقاف مؤقت',
+        resume: 'استئناف',
+        restart: 'إعادة السباق',
+        menu: 'القائمة الرئيسية',
+        playAgain: 'إعادة السباق',
+        nextTrack: 'الحلبة التالية',
+        totalTime: 'الوقت الكلي',
+        bestLap: 'أفضل لفة',
+        newRecord: 'رقم قياسي جديد!',
+        colRank: '#',
+        colDriver: 'المتسابق',
+        colBest: 'أفضل لفة',
+        colTime: 'الوقت',
+        ctrlDrive: 'قيادة',
+        ctrlDrift: 'درفت',
+        ctrlRestart: 'إعادة',
+        ctrlPause: 'إيقاف',
+        ctrlMute: 'صوت',
+        touchGas: 'تسارع',
+        touchBrake: 'فرامل',
+        touchDrift: 'درفت',
+        ready: 'استعد...',
+        go: 'انطلق!',
+        lapMsg: (n, t) => `اللفة ${n} / ${t}`,
+        finalLap: 'اللفة الأخيرة!',
+        finish: 'نهاية السباق!',
+        lapsTag: (n) => `${n} لفات • 16 لونًا`,
+        noRecord: 'لا يوجد رقم',
+        racing: 'يتسابق...',
+        diff: { easy: 'سهل', med: 'متوسط', hard: 'صعب' },
+        ordinals: ['الأول', 'الثاني', 'الثالث', 'الرابع'],
+        finishTitle: ['المركز الأول!', 'المركز الثاني!', 'المركز الثالث', 'المركز الرابع'],
+        playerName: 'أنت',
+        aiNames: ['تيربو', 'نيترو', 'بليتز'],
+        langBtn: 'EN',
+        sfxOn: 'SFX',
+        sfxOff: 'MUTE',
+        trackMeta: (t) => `${t.diffLabel} • ${CONFIG.laps} لفات`,
+      },
+      en: {
+        title: 'PIXEL GP',
+        subtitle: 'Retro Top-Down Pixel Art Racing',
+        chooseTrack: 'SELECT CIRCUIT',
+        startRace: 'START RACE',
+        posLabel: 'POS',
+        lapLabel: 'LAP',
+        timeLabel: 'TIME',
+        bestShort: 'BEST',
+        kmh: 'KM/H',
+        driftTag: 'DRIFT',
+        wrongWay: 'WRONG WAY!',
+        paused: 'PAUSED',
+        resume: 'RESUME',
+        restart: 'RESTART',
+        menu: 'MAIN MENU',
+        playAgain: 'RACE AGAIN',
+        nextTrack: 'NEXT TRACK',
+        totalTime: 'TOTAL TIME',
+        bestLap: 'BEST LAP',
+        newRecord: 'NEW RECORD!',
+        colRank: '#',
+        colDriver: 'DRIVER',
+        colBest: 'BEST LAP',
+        colTime: 'TIME',
+        ctrlDrive: 'DRIVE',
+        ctrlDrift: 'DRIFT',
+        ctrlRestart: 'RETRY',
+        ctrlPause: 'PAUSE',
+        ctrlMute: 'MUTE',
+        touchGas: 'GAS',
+        touchBrake: 'BRK',
+        touchDrift: 'DRIFT',
+        ready: 'READY...',
+        go: 'GO!',
+        lapMsg: (n, t) => `LAP ${n} / ${t}`,
+        finalLap: 'FINAL LAP!',
+        finish: 'FINISH!',
+        lapsTag: (n) => `${n} LAPS • 16 COLORS`,
+        noRecord: 'NO TIME',
+        racing: 'RACING...',
+        diff: { easy: 'EASY', med: 'MEDIUM', hard: 'HARD' },
+        ordinals: ['1ST', '2ND', '3RD', '4TH'],
+        finishTitle: ['1ST PLACE!', '2ND PLACE!', '3RD PLACE', '4TH PLACE'],
+        playerName: 'YOU',
+        aiNames: ['TURBO', 'NITRO', 'BLITZ'],
+        langBtn: 'AR',
+        sfxOn: 'SFX',
+        sfxOff: 'MUTE',
+        trackMeta: (t) => `${t.diffLabel} • ${CONFIG.laps} LAPS`,
+      }
+    };
+
+    /* =========================================================================
+       3. تعريف الحلبات الثلاث (سهل / متوسط / صعب)
+       كل حلبة تبدأ بخط مستقيم أفقي في الأسفل باتجاه الشرق (+X)
+       ========================================================================= */
+    const TRACK_DEFS = [
+      {
+        id: 'emerald',
+        name: { ar: 'حلبة الزمرد', en: 'EMERALD GP' },
+        diff: 'easy',
+        theme: 'grass',
+        cols: 52,
+        rows: 34,
+        roadRadius: 2.35, // عرض مريح وسهل للمبتدئين
+        aiSpeedMul: 0.94,
+        startTileX: 25,
+        startTileY: 27,
+        pond: { x: 25, y: 18, rx: 4.5, ry: 2.2 },
+        points: [
+          [16, 27], [25, 27], [36, 27],
+          [44, 25], [46, 18], [44, 10],
+          [38, 6],  [30, 7],  [25, 11],
+          [19, 7],  [11, 7],  [6, 12],
+          [6, 20],  [9, 26]
+        ],
+      },
+      {
+        id: 'canyon',
+        name: { ar: 'وادي الشمس', en: 'SUN CANYON' },
+        diff: 'med',
+        theme: 'desert',
+        cols: 58,
+        rows: 38,
+        roadRadius: 2.0, // عرض متوسط ومنعطفات حادة
+        aiSpeedMul: 0.99,
+        startTileX: 27,
+        startTileY: 31,
+        pond: null,
+        points: [
+          [16, 31], [27, 31], [39, 31],
+          [48, 30], [52, 24], [52, 16],
+          [48, 9],  [41, 6],  [34, 7],
+          [30, 13], [28, 20], [22, 21],
+          [19, 14], [16, 7],  [9, 7],
+          [6, 13],  [9, 20],  [6, 26],
+          [10, 31]
+        ],
+      },
+      {
+        id: 'harbor',
+        name: { ar: 'ميناء العاصفة', en: 'HARBOR PRO' },
+        diff: 'hard',
+        theme: 'coastal',
+        cols: 64,
+        rows: 42,
+        roadRadius: 1.72, // حلبة ضيقة واحترافية بمنعطفات مزدوجة
+        aiSpeedMul: 1.03,
+        startTileX: 28,
+        startTileY: 35,
+        pond: null,
+        points: [
+          [14, 35], [28, 35], [42, 35],
+          [53, 34], [58, 28], [58, 18],
+          [56, 9],  [49, 6],  [43, 8],
+          [43, 18], [39, 25], [32, 24],
+          [31, 14], [27, 7],  [18, 7],
+          [9, 9],   [7, 15],  [16, 18],
+          [17, 24], [8, 26],  [7, 32]
+        ],
+      }
+    ];
+
+    // أنواع البلاطات
+    const TILE = {
+      OFFROAD: 0,
+      ASPHALT: 1,
+      CURB:    2,
+      START:   3,
+      SAND:    4,
+      WATER:   5,
+      WALL:    6,
+    };
+
+    /* =========================================================================
+       4. محرك الصوت (Web Audio API بدون ملفات خارجية)
+       ========================================================================= */
+    const Sound = (() => {
+      let ctx = null;
+      let masterGain = null;
+      let engineOsc1 = null;
+      let engineOsc2 = null;
+      let engineFilter = null;
+      let engineGain = null;
+      let skidGain = null;
+      let skidFilter = null;
+      let muted = !CONFIG.audio.enabled;
+      let unlocked = false;
+      let lastCrashTime = 0;
+
+      function init() {
+        if (unlocked) {
+          if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+          return;
+        }
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+
+        try {
+          ctx = new AudioCtx();
+          masterGain = ctx.createGain();
+          masterGain.gain.value = muted ? 0 : CONFIG.audio.masterVolume;
+          masterGain.connect(ctx.destination);
+
+          // صوت المحرك (موجتان بتردد متغير مع فلتر دافئ)
+          engineFilter = ctx.createBiquadFilter();
+          engineFilter.type = 'lowpass';
+          engineFilter.frequency.value = 320;
+          engineGain = ctx.createGain();
+          engineGain.gain.value = 0;
+
+          engineOsc1 = ctx.createOscillator();
+          engineOsc1.type = 'sawtooth';
+          engineOsc1.frequency.value = 55;
+
+          engineOsc2 = ctx.createOscillator();
+          engineOsc2.type = 'triangle';
+          engineOsc2.frequency.value = 110;
+
+          engineOsc1.connect(engineFilter);
+          engineOsc2.connect(engineFilter);
+          engineFilter.connect(engineGain);
+          engineGain.connect(masterGain);
+          engineOsc1.start();
+          engineOsc2.start();
+
+          // صوت الانزلاق والفرامل والعشب (ضوضاء بيضاء مفلترة)
+          const bufLen = ctx.sampleRate * 1.2;
+          const noiseBuf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+          const data = noiseBuf.getChannelData(0);
+          for (let i = 0; i < bufLen; i++) data[i] = Math.random() * 2 - 1;
+
+          const noiseSrc = ctx.createBufferSource();
+          noiseSrc.buffer = noiseBuf;
+          noiseSrc.loop = true;
+
+          skidFilter = ctx.createBiquadFilter();
+          skidFilter.type = 'bandpass';
+          skidFilter.frequency.value = 1500;
+          skidFilter.Q.value = 4.5;
+
+          skidGain = ctx.createGain();
+          skidGain.gain.value = 0;
+
+          noiseSrc.connect(skidFilter);
+          skidFilter.connect(skidGain);
+          skidGain.connect(masterGain);
+          noiseSrc.start();
+
+          unlocked = true;
+        } catch (_) {
+          // تجاهل أي خطأ في المتصفح إذا كان الصوت محجوباً
+        }
+      }
+
+      function setMuted(val) {
+        muted = val;
+        if (masterGain && ctx) {
+          masterGain.gain.setTargetAtTime(muted ? 0 : CONFIG.audio.masterVolume, ctx.currentTime, 0.03);
+        }
+      }
+
+      function toggleMute() {
+        init();
+        setMuted(!muted);
+        if (!muted) playClick();
+        return muted;
+      }
+
+      function isMuted() {
+        return muted;
+      }
+
+      // تحديث صوت المحرك والانزلاق كل إطار
+      function updateContinuous(active, speedRatio, throttle, skidAmount, offroadAmount) {
+        if (!unlocked || !ctx || !engineGain) return;
+        const now = ctx.currentTime;
+        if (!active || muted) {
+          engineGain.gain.setTargetAtTime(0, now, 0.06);
+          skidGain.gain.setTargetAtTime(0, now, 0.05);
+          return;
+        }
+
+        // محاكاة تبديل السرعات (4 غيارات)
+        const clamped = Math.max(0, Math.min(1.15, speedRatio));
+        const gear = Math.min(3, Math.floor(clamped * 3.6));
+        const gearRpm = (clamped * 3.6 - gear) * 0.65 + 0.35 + (throttle ? 0.16 : 0);
+        const baseFreq = 46 + gear * 18 + gearRpm * 64;
+
+        engineOsc1.frequency.setTargetAtTime(baseFreq, now, 0.04);
+        engineOsc2.frequency.setTargetAtTime(baseFreq * 1.98, now, 0.04);
+        engineFilter.frequency.setTargetAtTime(220 + baseFreq * 3.4 + (throttle ? 180 : 0), now, 0.05);
+        engineGain.gain.setTargetAtTime(0.11 + (throttle ? 0.08 : 0) + clamped * 0.06, now, 0.06);
+
+        // التبديل بين صرير الإطارات على الأسفلت وخشونة الرمل/العشب
+        if (offroadAmount > 0.15) {
+          skidFilter.type = 'lowpass';
+          skidFilter.frequency.setTargetAtTime(480 + clamped * 320, now, 0.04);
+          skidFilter.Q.setTargetAtTime(1.2, now, 0.04);
+          skidGain.gain.setTargetAtTime(Math.min(0.22, offroadAmount * 0.22), now, 0.04);
+        } else if (skidAmount > 0.08) {
+          skidFilter.type = 'bandpass';
+          skidFilter.frequency.setTargetAtTime(1350 + skidAmount * 580, now, 0.03);
+          skidFilter.Q.setTargetAtTime(5.2, now, 0.03);
+          skidGain.gain.setTargetAtTime(Math.min(0.18, skidAmount * 0.18), now, 0.03);
+        } else {
+          skidGain.gain.setTargetAtTime(0, now, 0.04);
+        }
+      }
+
+      // تشغيل نغمة مربعة بسيطة بأسلوب 8-bit
+      function tone(freq, dur, type = 'square', vol = 0.22, delay = 0, slideTo = null) {
+        if (!unlocked || !ctx || muted) return;
+        const start = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, start);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, start + dur);
+        gain.gain.setValueAtTime(vol, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+        osc.connect(gain);
+        gain.connect(masterGain);
+        osc.start(start);
+        osc.stop(start + dur + 0.02);
+      }
+
+      function playCrash(intensity = 0.7) {
+        if (!unlocked || !ctx || muted) return;
+        const now = performance.now();
+        if (now - lastCrashTime < 110) return;
+        lastCrashTime = now;
+        const v = Math.min(0.38, 0.14 + intensity * 0.22);
+        tone(140, 0.14, 'square', v, 0, 38);
+        tone(88, 0.18, 'triangle', v * 1.1, 0, 28);
+      }
+
+      function playCountdown(isGo) {
+        if (isGo) {
+          tone(880, 0.28, 'square', 0.22, 0);
+          tone(1318.5, 0.34, 'triangle', 0.18, 0.04);
+        } else {
+          tone(440, 0.14, 'square', 0.18, 0);
+        }
+      }
+
+      function playLap(isFinal) {
+        if (isFinal) {
+          tone(523.25, 0.09, 'square', 0.18, 0);
+          tone(659.25, 0.09, 'square', 0.18, 0.08);
+          tone(783.99, 0.09, 'square', 0.18, 0.16);
+          tone(1046.5, 0.22, 'square', 0.2, 0.24);
+        } else {
+          tone(587.33, 0.09, 'square', 0.16, 0);
+          tone(880, 0.18, 'square', 0.18, 0.09);
+        }
+      }
+
+      function playFinish(won) {
+        const notes = won
+          ? [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5]
+          : [440, 523.25, 659.25, 587.33];
+        const times = won ? [0, 0.09, 0.18, 0.28, 0.42, 0.52] : [0, 0.11, 0.22, 0.35];
+        notes.forEach((n, i) => {
+          const isLast = i === notes.length - 1;
+          tone(n, isLast ? 0.38 : 0.1, 'square', 0.18, times[i]);
+          if (isLast) tone(n * 0.5, 0.4, 'triangle', 0.18, times[i]);
+        });
+      }
+
+      function playClick() {
+        tone(660, 0.05, 'square', 0.1, 0, 820);
+      }
+
+      return {
+        init, toggleMute, isMuted, setMuted,
+        updateContinuous, playCrash, playCountdown, playLap, playFinish, playClick
+      };
+    })();
+
+    /* =========================================================================
+       5. مولّد رسومات البكسل آرت (سيارات 32x32 + الكأس) بالكود فقط
+       ========================================================================= */
+    const Sprites = (() => {
+      const carCache = {};
+
+      // دالة إنشاء عنصر كانفاس مخفي بدون تنعيم
+      function makeCanvas(w, h) {
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const g = c.getContext('2d');
+        g.imageSmoothingEnabled = false;
+        return { c, g };
+      }
+
+      // رسم مستطيل بكسل مع تدوير 90 درجة لليمين (لأن السيارة تُرسم لأعلى ثم تتجه شرقاً +X)
+      function pxRect(g, x, y, w, h, color) {
+        g.fillStyle = color;
+        for (let py = y; py < y + h; py++) {
+          for (let px = x; px < x + w; px++) {
+            const dx = 31 - py;
+            const dy = px;
+            if (dx >= 0 && dx < 32 && dy >= 0 && dy < 32) {
+              g.fillRect(dx, dy, 1, 1);
+            }
+          }
+        }
+      }
+
+      // بناء صورة سيارة بكسل آرت بدقة 32x32 بحالة انعطاف وفرامل
+      function buildCarSprite(style, steerDir, braking) {
+        const { c, g } = makeCanvas(32, 32);
+        const body = P[style.body];
+        const shade = P[style.shade];
+        const stripe = P[style.stripe];
+        const helmet = P[style.helmet];
+
+        // الإطارات الأمامية (تنعطف بمقدار بكسل عند التوجيه)
+        const s = steerDir; // -1 يسار، 0 مستقيم، 1 يمين
+        pxRect(g, 6, 8, 3, 5, P.ink);
+        pxRect(g, 23, 8, 3, 5, P.ink);
+        if (s !== 0) {
+          pxRect(g, 6 + s, 7, 2, 2, P.ink);
+          pxRect(g, 6 - s, 12, 2, 1, P.ink);
+          pxRect(g, 23 + s, 7, 2, 2, P.ink);
+          pxRect(g, 23 - s, 12, 2, 1, P.ink);
+        }
+        pxRect(g, 7, 9, 1, 2, P.asphaltLight);
+        pxRect(g, 24, 9, 1, 2, P.asphaltLight);
+
+        // الإطارات الخلفية العريضة
+        pxRect(g, 5, 19, 4, 6, P.ink);
+        pxRect(g, 23, 19, 4, 6, P.ink);
+        pxRect(g, 6, 20, 1, 3, P.asphaltLight);
+        pxRect(g, 24, 20, 1, 3, P.asphaltLight);
+
+        // الحد الخارجي الداكن للهيكل (Outline)
+        pxRect(g, 9, 3, 14, 26, P.ink);
+        pxRect(g, 8, 6, 16, 20, P.ink);
+        pxRect(g, 11, 2, 10, 2, P.ink);
+
+        // الجناح الأمامي والمصد
+        pxRect(g, 10, 3, 12, 2, shade);
+        pxRect(g, 11, 3, 10, 1, body);
+
+        // المصابيح الأمامية
+        pxRect(g, 10, 4, 2, 2, P.yellow);
+        pxRect(g, 20, 4, 2, 2, P.yellow);
+        pxRect(g, 10, 4, 1, 1, P.white);
+        pxRect(g, 21, 4, 1, 1, P.white);
+
+        // جسم السيارة الرئيسي + التظليل الجانبي
+        pxRect(g, 9, 6, 14, 19, body);
+        pxRect(g, 10, 5, 12, 21, body);
+        pxRect(g, 9, 6, 2, 19, shade);
+        pxRect(g, 21, 6, 2, 19, shade);
+        pxRect(g, 10, 24, 12, 2, shade);
+
+        // خطوط السباق المميزة لكل سيارة
+        if (style.livery === 'center') {
+          pxRect(g, 15, 4, 2, 21, stripe);
+        } else if (style.livery === 'twin') {
+          pxRect(g, 13, 4, 2, 21, stripe);
+          pxRect(g, 17, 4, 2, 21, stripe);
+        } else {
+          pxRect(g, 11, 6, 1, 18, stripe);
+          pxRect(g, 20, 6, 1, 18, stripe);
+          pxRect(g, 14, 5, 4, 3, stripe);
+        }
+
+        // الزجاج الأمامي والمقصورة
+        pxRect(g, 11, 11, 10, 8, P.ink);
+        pxRect(g, 12, 11, 8, 3, P.blue);
+        pxRect(g, 12, 11, 3, 2, P.cyan);
+        pxRect(g, 12, 11, 1, 1, P.white);
+
+        // السقف / خوذة السائق
+        pxRect(g, 12, 14, 8, 5, P.asphaltDark);
+        pxRect(g, 14, 14, 4, 4, helmet);
+        pxRect(g, 14, 14, 4, 1, P.ink); // حاجب الخوذة
+        pxRect(g, 15, 16, 1, 1, P.white);
+
+        // فتحات التهوية الخلفية للمحرك
+        pxRect(g, 12, 20, 8, 1, P.ink);
+        pxRect(g, 13, 22, 6, 1, P.ink);
+
+        // مداخل الهواء الجانبية
+        pxRect(g, 8, 14, 2, 4, P.ink);
+        pxRect(g, 22, 14, 2, 4, P.ink);
+
+        // الجناح الخلفي (Spoiler)
+        pxRect(g, 7, 25, 18, 4, P.ink);
+        pxRect(g, 8, 26, 16, 2, body);
+        pxRect(g, 8, 26, 16, 1, P.white);
+        pxRect(g, 8, 26, 2, 2, shade);
+        pxRect(g, 22, 26, 2, 2, shade);
+
+        // أنابيب العادم
+        pxRect(g, 13, 29, 2, 1, P.asphaltLight);
+        pxRect(g, 17, 29, 2, 1, P.asphaltLight);
+
+        // أضواء الفرامل الخلفية (تضيء بقوة عند الفرملة أو الدرفت)
+        const bCol = braking ? P.red : P.redDark;
+        pxRect(g, 9, 28, 3, 2, bCol);
+        pxRect(g, 20, 28, 3, 2, bCol);
+        if (braking) {
+          pxRect(g, 10, 28, 1, 1, P.yellow);
+          pxRect(g, 21, 28, 1, 1, P.yellow);
+        }
+
+        return c;
+      }
+
+      // ظل السيارة
+      let shadowCanvas = null;
+      function getShadow() {
+        if (shadowCanvas) return shadowCanvas;
+        const { c, g } = makeCanvas(32, 32);
+        pxRect(g, 7, 4, 18, 25, 'rgba(24,20,37,0.45)');
+        pxRect(g, 9, 3, 14, 27, 'rgba(24,20,37,0.45)');
+        shadowCanvas = c;
+        return c;
+      }
+
+      function getCar(key, steerDir, braking) {
+        const s = steerDir < -0.25 ? -1 : steerDir > 0.25 ? 1 : 0;
+        const b = braking ? 1 : 0;
+        const id = `${key}_${s}_${b}`;
+        if (!carCache[id]) {
+          carCache[id] = buildCarSprite(CONFIG.cars[key], s, !!b);
+        }
+        return carCache[id];
+      }
+
+      // رسم كأس بكسل آرت 16x16 لشاشة النهاية
+      function drawTrophy(canvas, rank) {
+        const g = canvas.getContext('2d');
+        g.imageSmoothingEnabled = false;
+        g.clearRect(0, 0, 16, 16);
+        const main = rank === 0 ? P.yellow : rank === 1 ? P.white : rank === 2 ? P.orange : P.asphaltLight;
+        const dark = rank === 0 ? P.orange : rank === 1 ? P.asphaltLight : rank === 2 ? P.sandDark : P.asphalt;
+        const shine = P.white;
+
+        const r = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+        // الإطار الأسود
+        r(3, 1, 10, 8, P.ink);
+        r(1, 2, 3, 4, P.ink);
+        r(12, 2, 3, 4, P.ink);
+        r(5, 8, 6, 2, P.ink);
+        r(6, 9, 4, 3, P.ink);
+        r(4, 12, 8, 3, P.ink);
+        // المقابض
+        r(2, 3, 2, 2, dark);
+        r(12, 3, 2, 2, dark);
+        // جسم الكأس
+        r(4, 2, 8, 6, main);
+        r(10, 2, 2, 6, dark);
+        r(5, 3, 1, 4, shine);
+        r(6, 8, 4, 1, dark);
+        // الساق والقاعدة
+        r(7, 9, 2, 3, main);
+        r(5, 13, 6, 1, P.sandDark);
+        r(6, 12, 4, 1, dark);
+      }
+
+      return { getCar, getShadow, drawTrophy, makeCanvas };
+    })();
+
+    /* =========================================================================
+       6. بناء الحلبات من بلاطات (Tiles) وتوليد المنحنيات والديكورات
+       ========================================================================= */
+    // دالة عشوائية ثابتة (Deterministic) حتى تبقى الأشجار والزهور متناسقة في كل حلبة
+    function makeRng(seed) {
+      let s = seed >>> 0;
+      return () => {
+        s = (s * 1664525 + 1013904223) >>> 0;
+        return s / 4294967296;
+      };
+    }
+
+    // توليد منحنى مغلق ناعم (Catmull-Rom Spline) من نقاط التحكم
+    function sampleClosedSpline(pts, stepsPerSeg) {
+      const out = [];
+      const n = pts.length;
+      for (let i = 0; i < n; i++) {
+        const p0 = pts[(i - 1 + n) % n];
+        const p1 = pts[i];
+        const p2 = pts[(i + 1) % n];
+        const p3 = pts[(i + 2) % n];
+        for (let s = 0; s < stepsPerSeg; s++) {
+          const t = s / stepsPerSeg;
+          const t2 = t * t;
+          const t3 = t2 * t;
+          const x = 0.5 * (
+            (2 * p1[0]) +
+            (-p0[0] + p2[0]) * t +
+            (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 +
+            (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3
+          );
+          const y = 0.5 * (
+            (2 * p1[1]) +
+            (-p0[1] + p2[1]) * t +
+            (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 +
+            (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3
+          );
+          out.push({ x, y, arc: 0, tx: 1, ty: 0, curv: 0 });
+        }
+      }
+      // حساب المسافة التراكمية والاتجاه والانحناء لكل نقطة
+      let total = 0;
+      for (let i = 0; i < out.length; i++) {
+        const a = out[(i - 1 + out.length) % out.length];
+        const b = out[i];
+        const c = out[(i + 1) % out.length];
+        if (i > 0) total += Math.hypot(b.x - a.x, b.y - a.y);
+        b.arc = total;
+        const dx = c.x - a.x;
+        const dy = c.y - a.y;
+        const len = Math.hypot(dx, dy) || 1;
+        b.tx = dx / len;
+        b.ty = dy / len;
+        const a1 = Math.atan2(b.y - a.y, b.x - a.x);
+        const a2 = Math.atan2(c.y - b.y, c.x - b.x);
+        let da = a2 - a1;
+        while (da > Math.PI) da -= Math.PI * 2;
+        while (da < -Math.PI) da += Math.PI * 2;
+        b.curv = da; // موجب أو سالب لتحديد جهة المنعطف
+      }
+      const last = out[out.length - 1];
+      const totalLen = total + Math.hypot(out[0].x - last.x, out[0].y - last.y);
+      return { pts: out, totalLen };
+    }
+
+    // إيجاد أقرب نقطة على المسار لإحداثي معين
+    function nearestOnSpline(spline, gx, gy) {
+      let bestD2 = Infinity;
+      let bestIdx = 0;
+      const pts = spline.pts;
+      for (let i = 0; i < pts.length; i++) {
+        const dx = gx - pts[i].x;
+        const dy = gy - pts[i].y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < bestD2) {
+          bestD2 = d2;
+          bestIdx = i;
+        }
+      }
+      return { dist: Math.sqrt(bestD2), idx: bestIdx, pt: pts[bestIdx] };
+    }
+
+    // بناء بيانات الحلبة + رسم الكانفاس الخاص بها مسبقاً لتحقيق 60 إطاراً بسلاسة
+    function buildTrack(def, trackIndex) {
+      const ts = CONFIG.tileSize;
+      const cols = def.cols;
+      const rows = def.rows;
+      const width = cols * ts;
+      const height = rows * ts;
+      const rng = makeRng(104729 * (trackIndex + 1));
+
+      const spline = sampleClosedSpline(def.points, 14);
+
+      // تدوير نقاط المسار لتبدأ تماماً من خط البداية (أسفل الحلبة متجهة شرقاً)
+      const startNearest = nearestOnSpline(spline, def.startTileX, def.startTileY);
+      const rotated = [];
+      const nS = spline.pts.length;
+      for (let i = 0; i < nS; i++) {
+        rotated.push(spline.pts[(startNearest.idx + i) % nS]);
+      }
+      let acc = 0;
+      for (let i = 0; i < nS; i++) {
+        if (i > 0) acc += Math.hypot(rotated[i].x - rotated[i - 1].x, rotated[i].y - rotated[i - 1].y);
+        rotated[i].arc = acc;
+      }
+      spline.pts = rotated;
+
+      // استخراج نقاط مسار متباعدة بانتظام للذكاء الاصطناعي وحساب الترتيب
+      const wpCount = 44 + trackIndex * 10;
+      const waypoints = [];
+      for (let i = 0; i < wpCount; i++) {
+        const targetArc = (i / wpCount) * spline.totalLen;
+        let p = spline.pts[0];
+        for (let j = 0; j < nS; j++) {
+          if (spline.pts[j].arc >= targetArc) { p = spline.pts[j]; break; }
+        }
+        waypoints.push({
+          x: p.x * ts,
+          y: p.y * ts,
+          tx: p.tx,
+          ty: p.ty,
+          nx: -p.ty, // المتجه العمودي
+          ny: p.tx,
+          curv: Math.abs(p.curv),
+        });
+      }
+
+      // تعبئة شبكة البلاطات (Tiles)
+      const grid = new Uint8Array(cols * rows);
+      const distMap = new Float32Array(cols * rows);
+      const arcMap = new Float32Array(cols * rows);
+      const rRoad = def.roadRadius;
+
+      const startX = def.startTileX * ts;
+      const startY = def.startTileY * ts;
+
+      for (let gy = 0; gy < rows; gy++) {
+        for (let gx = 0; gx < cols; gx++) {
+          const cx = gx + 0.5;
+          const cy = gy + 0.5;
+          const idx = gy * cols + gx;
+
+          // الحواف الخارجية للعالم جدار إطارات
+          if (gx === 0 || gy === 0 || gx === cols - 1 || gy === rows - 1) {
+            grid[idx] = TILE.WALL;
+            distMap[idx] = 99;
+            continue;
+          }
+
+          const near = nearestOnSpline(spline, cx, cy);
+          distMap[idx] = near.dist;
+          arcMap[idx] = near.pt.arc;
+
+          // هل النقطة خارج المنعطف الحاد؟ لوضع منطقة الحصى (Gravel Trap)
+          const vx = cx - near.pt.x;
+          const vy = cy - near.pt.y;
+          const cross = near.pt.tx * vy - near.pt.ty * vx;
+          const isOutside = (near.pt.curv > 0 && cross < 0) || (near.pt.curv < 0 && cross > 0);
+          const sharpTurn = Math.abs(near.pt.curv) > 0.042;
+
+          if (near.dist <= rRoad - 0.12) {
+            grid[idx] = TILE.ASPHALT;
+          } else if (near.dist <= rRoad + 0.42) {
+            grid[idx] = TILE.CURB;
+          } else if (def.theme === 'coastal' && near.dist > rRoad + 3.05) {
+            grid[idx] = TILE.WATER;
+          } else if (def.theme === 'coastal' && near.dist > rRoad + 2.55) {
+            grid[idx] = TILE.WALL; // حاجز الميناء لمنع السقوط في البحر
+          } else if (near.dist <= rRoad + 1.45 && sharpTurn && isOutside && def.theme !== 'desert') {
+            grid[idx] = TILE.SAND;
+          } else if (def.pond) {
+            const pd = Math.pow((cx - def.pond.x) / def.pond.rx, 2) + Math.pow((cy - def.pond.y) / def.pond.ry, 2);
+            if (pd < 1.0 && near.dist > rRoad + 1.8) {
+              grid[idx] = TILE.WATER;
+            } else if (pd < 1.32 && near.dist > rRoad + 1.4) {
+              grid[idx] = TILE.SAND;
+            } else {
+              grid[idx] = TILE.OFFROAD;
+            }
+          } else {
+            grid[idx] = TILE.OFFROAD;
+          }
+        }
+      }
+
+      // تعليم بلاطات خط البداية والنهاية
+      for (let gy = 0; gy < rows; gy++) {
+        if (Math.abs(gy + 0.5 - def.startTileY) <= rRoad - 0.1) {
+          const i = gy * cols + def.startTileX;
+          if (grid[i] === TILE.ASPHALT || grid[i] === TILE.CURB) {
+            grid[i] = TILE.START;
+          }
+        }
+      }
+
+      // وضع حواجز إطارات إضافية على الجهة الخارجية فقط من المنعطفات الحادة
+      for (let gy = 2; gy < rows - 2; gy++) {
+        for (let gx = 2; gx < cols - 2; gx++) {
+          const i = gy * cols + gx;
+          if (grid[i] === TILE.OFFROAD && distMap[i] > rRoad + 2.35 && distMap[i] < rRoad + 3.1) {
+            const near = nearestOnSpline(spline, gx + 0.5, gy + 0.5);
+            const vx = (gx + 0.5) - near.pt.x;
+            const vy = (gy + 0.5) - near.pt.y;
+            const cross = near.pt.tx * vy - near.pt.ty * vx;
+            const isOutside = (near.pt.curv > 0 && cross < 0) || (near.pt.curv < 0 && cross > 0);
+            if (isOutside && Math.abs(near.pt.curv) > 0.075) {
+              if (Math.abs(gy - def.startTileY) > 4 || Math.abs(gx - def.startTileX) > 7) {
+                grid[i] = TILE.WALL;
+              }
+            }
+          }
+        }
+      }
+
+      // === رسم الحلبة على كانفاس مسبق (Offscreen) بدقة البكسل ===
+      const { c: canvas, g } = Sprites.makeCanvas(width, height);
+      const waterTiles = [];
+
+      for (let gy = 0; gy < rows; gy++) {
+        for (let gx = 0; gx < cols; gx++) {
+          const x = gx * ts;
+          const y = gy * ts;
+          const t = grid[gy * cols + gx];
+
+          // 1) خلفية الأرضية الأساسية
+          if (def.theme === 'grass' || def.theme === 'coastal') {
+            const stripe = ((gx + gy) & 1) === 0;
+            g.fillStyle = def.theme === 'coastal'
+              ? (stripe ? P.grassDark : P.grass)
+              : (stripe ? P.grass : P.grassLight);
+            g.fillRect(x, y, ts, ts);
+            // تفاصيل عشب بكسل خفيفة
+            if (rng() < 0.55) {
+              g.fillStyle = P.grassDark;
+              g.fillRect(x + ((rng() * 18) | 0), y + ((rng() * 18) | 0), 2, 2);
+              g.fillRect(x + ((rng() * 18) | 0), y + ((rng() * 18) | 0), 2, 1);
+            }
+            if (def.theme === 'grass' && rng() < 0.14) {
+              g.fillStyle = rng() < 0.5 ? P.white : P.yellow;
+              g.fillRect(x + 4 + ((rng() * 14) | 0), y + 4 + ((rng() * 14) | 0), 2, 2);
+            }
+          } else {
+            // ثيم الصحراء (وادي الشمس)
+            const stripe = ((gx + (gy >> 1)) & 1) === 0;
+            g.fillStyle = P.sand;
+            g.fillRect(x, y, ts, ts);
+            if (stripe) {
+              g.fillStyle = P.sandDark;
+              g.fillRect(x, y + 10, ts, 2);
+              g.fillRect(x + 6, y + 20, 12, 1);
+            }
+            if (rng() < 0.4) {
+              g.fillStyle = rng() < 0.7 ? P.sandDark : P.orange;
+              g.fillRect(x + ((rng() * 20) | 0), y + ((rng() * 20) | 0), 2, 2);
+            }
+          }
+
+          // 2) الرمل والحصى
+          if (t === TILE.SAND) {
+            g.fillStyle = P.sand;
+            g.fillRect(x, y, ts, ts);
+            for (let k = 0; k < 7; k++) {
+              g.fillStyle = (k & 1) ? P.sandDark : P.white;
+              g.fillRect(x + ((rng() * 22) | 0), y + ((rng() * 22) | 0), 2, 2);
+            }
+          }
+
+          // 3) المياه (بحيرة أو بحر)
+          if (t === TILE.WATER) {
+            g.fillStyle = P.blue;
+            g.fillRect(x, y, ts, ts);
+            // حافة شاطئ بسيطة عند ملامسة اليابسة
+            if (gy > 0 && grid[(gy - 1) * cols + gx] !== TILE.WATER) {
+              g.fillStyle = P.cyan;
+              g.fillRect(x, y, ts, 3);
+            }
+            if (gy < rows - 1 && grid[(gy + 1) * cols + gx] !== TILE.WATER) {
+              g.fillStyle = P.cyan;
+              g.fillRect(x, y + ts - 2, ts, 2);
+            }
+            if (rng() < 0.32) {
+              waterTiles.push({ x: x + ((rng() * 14) | 0), y: y + ((rng() * 18) | 0), phase: rng() * 6.28 });
+            }
+          }
+
+          // 4) الحواف الحمراء والبيضاء (Curbs) متناوبة بدقة على طول المنحنى
+          if (t === TILE.CURB) {
+            const sub = 6; // تقسيم البلاطة لمربعات 6x6 لنعومة بكسل فائقة
+            for (let sy = 0; sy < ts; sy += sub) {
+              for (let sx = 0; sx < ts; sx += sub) {
+                const subX = (x + sx + sub * 0.5) / ts;
+                const subY = (y + sy + sub * 0.5) / ts;
+                const nr = nearestOnSpline(spline, subX, subY);
+                if (nr.dist <= rRoad - 0.14) {
+                  g.fillStyle = P.asphalt;
+                  g.fillRect(x + sx, y + sy, sub, sub);
+                } else if (nr.dist <= rRoad + 0.34) {
+                  const isRed = (Math.floor(nr.pt.arc * 1.65) & 1) === 0;
+                  g.fillStyle = isRed ? P.red : P.white;
+                  g.fillRect(x + sx, y + sy, sub, sub);
+                  g.fillStyle = isRed ? P.redDark : P.asphaltLight;
+                  g.fillRect(x + sx, y + sy + sub - 2, sub, 2);
+                }
+              }
+            }
+          }
+
+          // 5) الأسفلت
+          if (t === TILE.ASPHALT || t === TILE.START) {
+            g.fillStyle = P.asphalt;
+            g.fillRect(x, y, ts, ts);
+            // حبيبات الأسفلت
+            for (let k = 0; k < 6; k++) {
+              g.fillStyle = (k % 3 === 0) ? P.asphaltLight : P.asphaltDark;
+              g.fillRect(x + ((rng() * 22) | 0), y + ((rng() * 22) | 0), 2, 2);
+            }
+          }
+        }
+      }
+
+      // رسم الخط المتقطع الخفيف في منتصف المسار (بأسلوب أركيد كلاسيكي)
+      g.fillStyle = P.asphaltLight;
+      for (let i = 0; i < spline.pts.length; i++) {
+        if ((Math.floor(spline.pts[i].arc * 1.1) & 1) === 0) {
+          const px = Math.round(spline.pts[i].x * ts);
+          const py = Math.round(spline.pts[i].y * ts);
+          g.fillRect(px - 1, py - 1, 3, 3);
+        }
+      }
+
+      // خط البداية والنهاية المتشابك (Checkered) + مربعات انطلاق السيارات
+      const lineTop = Math.round((def.startTileY - rRoad + 0.15) * ts);
+      const lineBot = Math.round((def.startTileY + rRoad - 0.15) * ts);
+      const sq = 4;
+      const sx0 = startX - 6;
+      g.fillStyle = P.white;
+      g.fillRect(sx0 - 2, lineTop, 2, lineBot - lineTop);
+      g.fillRect(sx0 + 12, lineTop, 2, lineBot - lineTop);
+      for (let py = lineTop; py < lineBot; py += sq) {
+        for (let col = 0; col < 3; col++) {
+          const isW = (((py / sq) | 0) + col) % 2 === 0;
+          g.fillStyle = isW ? P.white : P.ink;
+          g.fillRect(sx0 + col * sq, py, sq, Math.min(sq, lineBot - py));
+        }
+      }
+
+      // مربعات الاصطفاف الأربعة خلف خط البداية
+      const gridOffsets = [
+        { dx: -26, dy: -13 },
+        { dx: -44, dy:  13 },
+        { dx: -64, dy: -13 },
+        { dx: -82, dy:  13 },
+      ];
+      g.fillStyle = P.white;
+      gridOffsets.forEach(o => {
+        const bx = Math.round(startX + o.dx);
+        const by = Math.round(startY + o.dy);
+        g.fillRect(bx + 10, by - 9, 2, 18);
+        g.fillRect(bx + 4, by - 9, 8, 2);
+        g.fillRect(bx + 4, by + 7, 8, 2);
+      });
+
+      // رسم حواجز الإطارات والجدران (WALL)
+      for (let gy = 0; gy < rows; gy++) {
+        for (let gx = 0; gx < cols; gx++) {
+          if (grid[gy * cols + gx] !== TILE.WALL) continue;
+          const x = gx * ts;
+          const y = gy * ts;
+          const alt = ((gx + gy) & 1) === 0;
+          // ظل
+          g.fillStyle = P.ink;
+          g.fillRect(x + 2, y + 4, ts - 2, ts - 2);
+          if (def.theme === 'desert' && (gx === 0 || gy === 0 || gx === cols - 1 || gy === rows - 1)) {
+            // صخور وادي الصحراء
+            g.fillStyle = P.sandDark;
+            g.fillRect(x + 1, y + 1, ts - 2, ts - 3);
+            g.fillStyle = P.orange;
+            g.fillRect(x + 3, y + 2, ts - 6, ts - 9);
+            g.fillStyle = P.sand;
+            g.fillRect(x + 4, y + 3, ts - 12, 4);
+          } else {
+            // حواجز أمان حمراء وبيضاء
+            g.fillStyle = alt ? P.red : P.white;
+            g.fillRect(x + 2, y + 2, ts - 4, ts - 5);
+            g.fillStyle = alt ? P.redDark : P.asphaltLight;
+            g.fillRect(x + 2, y + ts - 7, ts - 4, 4);
+            // إطاران دائريان بأسلوب البكسل فوق الحاجز
+            g.fillStyle = P.ink;
+            g.fillRect(x + 4, y + 5, 6, 8);
+            g.fillRect(x + 14, y + 5, 6, 8);
+            g.fillStyle = P.asphaltLight;
+            g.fillRect(x + 6, y + 7, 2, 4);
+            g.fillRect(x + 16, y + 7, 2, 4);
+          }
+        }
+      }
+
+      // المدرجات والجمهور المتحرك بجانب خط البداية
+      const grandstands = [];
+      const solidBoxes = [];
+      const gsW = 144;
+      const gsH = 26;
+      const gsX = startX - 78;
+      const gsTopY = lineTop - gsH - 18;
+      if (gsTopY > ts * 1.4) {
+        drawGrandstand(g, gsX, gsTopY, gsW, gsH, grandstands, rng);
+        solidBoxes.push({ x: gsX - 2, y: gsTopY - 2, w: gsW + 4, h: gsH + 4 });
+      }
+
+      // رسم لوحات أسهم تحذيرية صفراء/سوداء خارج المنعطفات الحادة
+      let lastSignArc = -99;
+      for (let i = 0; i < spline.pts.length; i++) {
+        const sp = spline.pts[i];
+        if (Math.abs(sp.curv) > 0.072 && sp.arc - lastSignArc > 3.2) {
+          lastSignArc = sp.arc;
+          const outSign = sp.curv > 0 ? 1 : -1; // عمودي نحو الجهة الخارجية
+          const ox = sp.x + sp.ty * outSign * (rRoad + 0.95);
+          const oy = sp.y - sp.tx * outSign * (rRoad + 0.95);
+          const gx = Math.floor(ox);
+          const gy = Math.floor(oy);
+          if (gx > 1 && gy > 1 && gx < cols - 2 && gy < rows - 2) {
+            const tile = grid[gy * cols + gx];
+            if (tile === TILE.OFFROAD || tile === TILE.SAND) {
+              drawCornerSign(g, Math.round(ox * ts), Math.round(oy * ts), sp.tx, sp.ty);
+            }
+          }
+        }
+      }
+
+      // ديكورات البيئة (أشجار / صبار / صخور / عوامات)
+      const props = [];
+      for (let gy = 2; gy < rows - 2; gy++) {
+        for (let gx = 2; gx < cols - 2; gx++) {
+          const i = gy * cols + gx;
+          const t = grid[i];
+          const px = gx * ts + 4 + ((rng() * 8) | 0);
+          const py = gy * ts + 4 + ((rng() * 8) | 0);
+
+          // تجنب منطقة المدرج وخط البداية
+          if (px > gsX - 24 && px < gsX + gsW + 24 && py > gsTopY - 20 && py < lineBot + 24) continue;
+
+          if (t === TILE.OFFROAD && distMap[i] > rRoad + 1.55 && rng() < 0.22) {
+            if (def.theme === 'desert') {
+              drawDesertProp(g, px, py, rng() < 0.55 ? 'cactus' : 'rock');
+            } else {
+              drawTree(g, px, py, rng() < 0.5 ? 'round' : 'pine');
+            }
+          } else if (t === TILE.WATER && def.theme === 'coastal' && rng() < 0.025) {
+            drawBuoy(g, px, py);
+          } else if (t === TILE.OFFROAD && distMap[i] > rRoad + 0.9 && distMap[i] < rRoad + 1.45 && rng() < 0.05) {
+            props.push({ type: 'flag', x: px, y: py, color: rng() < 0.5 ? P.red : P.yellow, phase: rng() * 6 });
+          }
+        }
+      }
+
+      // طبقة مستقلة لآثار الانزلاق (Skidmarks) تُرسم فوق الحلبة
+      const { c: skidCanvas, g: skidCtx } = Sprites.makeCanvas(width, height);
+
+      // بناء صورة الخريطة المصغرة (Minimap)
+      const mini = buildMinimapBase(def, grid, cols, rows, startX / width, startY / height);
+
+      return {
+        def,
+        cols,
+        rows,
+        ts,
+        width,
+        height,
+        grid,
+        spline,
+        waypoints,
+        startX,
+        startY,
+        lineTop,
+        lineBot,
+        gridOffsets,
+        canvas,
+        skidCanvas,
+        skidCtx,
+        minimapBase: mini,
+        waterTiles,
+        grandstands,
+        solidBoxes,
+        props,
+      };
+    }
+
+    function drawTree(g, x, y, kind) {
+      // ظل الشجرة
+      g.fillStyle = P.ink;
+      g.fillRect(x + 3, y + 10, 14, 7);
+      // الجذع
+      g.fillStyle = P.sandDark;
+      g.fillRect(x + 6, y + 9, 4, 6);
+      if (kind === 'round') {
+        g.fillStyle = P.ink;
+        g.fillRect(x + 1, y - 1, 14, 12);
+        g.fillStyle = P.grassDark;
+        g.fillRect(x + 2, y, 12, 10);
+        g.fillStyle = P.grass;
+        g.fillRect(x + 2, y, 10, 8);
+        g.fillStyle = P.grassLight;
+        g.fillRect(x + 3, y + 1, 6, 4);
+      } else {
+        g.fillStyle = P.ink;
+        g.fillRect(x + 1, y + 4, 14, 7);
+        g.fillRect(x + 3, y, 10, 6);
+        g.fillRect(x + 5, y - 3, 6, 4);
+        g.fillStyle = P.grassDark;
+        g.fillRect(x + 2, y + 5, 12, 5);
+        g.fillStyle = P.grass;
+        g.fillRect(x + 4, y + 1, 8, 5);
+        g.fillStyle = P.grassLight;
+        g.fillRect(x + 6, y - 2, 4, 4);
+      }
+    }
+
+    function drawDesertProp(g, x, y, kind) {
+      if (kind === 'cactus') {
+        g.fillStyle = P.ink;
+        g.fillRect(x + 6, y + 10, 6, 4);
+        g.fillRect(x + 5, y, 6, 12);
+        g.fillRect(x + 2, y + 3, 4, 5);
+        g.fillRect(x + 10, y + 2, 4, 5);
+        g.fillStyle = P.grassDark;
+        g.fillRect(x + 6, y + 1, 4, 10);
+        g.fillRect(x + 3, y + 4, 3, 3);
+        g.fillRect(x + 10, y + 3, 3, 3);
+        g.fillStyle = P.grassLight;
+        g.fillRect(x + 6, y + 1, 2, 8);
+      } else {
+        g.fillStyle = P.ink;
+        g.fillRect(x + 2, y + 6, 13, 8);
+        g.fillStyle = P.sandDark;
+        g.fillRect(x + 2, y + 5, 12, 7);
+        g.fillStyle = P.orange;
+        g.fillRect(x + 4, y + 3, 8, 6);
+        g.fillStyle = P.sand;
+        g.fillRect(x + 5, y + 4, 4, 2);
+      }
+    }
+
+    function drawBuoy(g, x, y) {
+      g.fillStyle = P.cyan;
+      g.fillRect(x, y + 6, 10, 2);
+      g.fillStyle = P.ink;
+      g.fillRect(x + 2, y, 6, 7);
+      g.fillStyle = P.white;
+      g.fillRect(x + 3, y + 1, 4, 5);
+      g.fillStyle = P.red;
+      g.fillRect(x + 3, y + 1, 4, 2);
+    }
+
+    // لوحة تحذير بكسل صفراء وسوداء تشير لاتجاه المنعطف الحاد
+    function drawCornerSign(g, x, y, tx, ty) {
+      g.fillStyle = P.ink;
+      g.fillRect(x - 6, y - 5, 13, 11);
+      g.fillStyle = P.yellow;
+      g.fillRect(x - 5, y - 4, 11, 9);
+      g.fillStyle = P.ink;
+      // سهم بكسل بسيط يشير باتجاه المماس (tx, ty)
+      const ax = Math.round(tx * 2);
+      const ay = Math.round(ty * 2);
+      g.fillRect(x - 1 + ax, y - 1 + ay, 3, 3);
+      g.fillRect(x - 1, y - 1, 2, 2);
+      g.fillRect(x - 1 - ax, y - 1 - ay, 2, 2);
+      // قوائم اللوحة
+      g.fillStyle = P.asphaltLight;
+      g.fillRect(x - 4, y + 5, 2, 2);
+      g.fillRect(x + 3, y + 5, 2, 2);
+    }
+
+    function drawGrandstand(g, x, y, w, h, list, rng) {
+      // ظل وهيكل المدرج
+      g.fillStyle = P.ink;
+      g.fillRect(x - 2, y - 2, w + 6, h + 6);
+      g.fillStyle = P.asphaltDark;
+      g.fillRect(x, y, w, h);
+      // صفوف المقاعد
+      for (let row = 0; row < 3; row++) {
+        g.fillStyle = row % 2 === 0 ? P.asphalt : P.asphaltLight;
+        g.fillRect(x + 2, y + 4 + row * 7, w - 4, 5);
+      }
+      // حاجز أمامي أحمر وأبيض
+      for (let bx = 0; bx < w; bx += 12) {
+        g.fillStyle = ((bx / 12) & 1) === 0 ? P.red : P.white;
+        g.fillRect(x + bx, y + h - 3, Math.min(12, w - bx), 3);
+      }
+      // توليد مشجعين ملونين متحركين
+      const colors = [P.red, P.yellow, P.cyan, P.white, P.orange, P.grassLight];
+      const fans = [];
+      for (let row = 0; row < 3; row++) {
+        for (let fx = x + 6; fx < x + w - 8; fx += 7) {
+          if (rng() < 0.78) {
+            fans.push({
+              x: fx,
+              y: y + 3 + row * 7,
+              color: colors[(rng() * colors.length) | 0],
+              phase: rng() * Math.PI * 2,
+            });
+          }
+        }
+      }
+      list.push({ fans });
+    }
+
+    // توليد صورة الخريطة المصغرة للحلبة
+    function buildMinimapBase(def, grid, cols, rows, sxNorm, syNorm) {
+      const mw = 132;
+      const mh = 88;
+      const { c, g } = Sprites.makeCanvas(mw, mh);
+      g.fillStyle = def.theme === 'coastal' ? P.blue : def.theme === 'desert' ? P.sandDark : P.grassDark;
+      g.fillRect(0, 0, mw, mh);
+
+      const scale = Math.min((mw - 10) / cols, (mh - 10) / rows);
+      const ox = Math.floor((mw - cols * scale) / 2);
+      const oy = Math.floor((mh - rows * scale) / 2);
+
+      for (let gy = 0; gy < rows; gy++) {
+        for (let gx = 0; gx < cols; gx++) {
+          const t = grid[gy * cols + gx];
+          if (t === TILE.ASPHALT || t === TILE.START) {
+            g.fillStyle = t === TILE.START ? P.white : P.asphaltLight;
+            g.fillRect(ox + gx * scale, oy + gy * scale, Math.ceil(scale), Math.ceil(scale));
+          } else if (t === TILE.CURB) {
+            g.fillStyle = P.ink;
+            g.fillRect(ox + gx * scale, oy + gy * scale, Math.ceil(scale), Math.ceil(scale));
+          } else if (t === TILE.WATER && def.theme === 'grass') {
+            g.fillStyle = P.blue;
+            g.fillRect(ox + gx * scale, oy + gy * scale, Math.ceil(scale), Math.ceil(scale));
+          }
+        }
+      }
+
+      // نقطة حمراء صغيرة لخط البداية
+      g.fillStyle = P.red;
+      g.fillRect(Math.round(ox + sxNorm * cols * scale) - 1, Math.round(oy + syNorm * rows * scale) - 3, 3, 6);
+
+      return { canvas: c, ox, oy, scale, cols, rows };
+    }
+
+    /* =========================================================================
+       7. إدارة المدخلات (لوحة المفاتيح + أزرار اللمس المتعدد)
+       ========================================================================= */
+    const Input = (() => {
+      const keys = { up: false, down: false, left: false, right: false, drift: false };
+      const touchState = { up: false, down: false, left: false, right: false, drift: false };
+      const activePointers = new Map();
+
+      function clearAll() {
+        for (const k in keys) keys[k] = false;
+        for (const k in touchState) touchState[k] = false;
+        activePointers.clear();
+        document.querySelectorAll('.t-btn.pressed').forEach(b => b.classList.remove('pressed'));
+      }
+
+      function mapKey(code) {
+        switch (code) {
+          case 'ArrowUp': case 'KeyW': return 'up';
+          case 'ArrowDown': case 'KeyS': return 'down';
+          case 'ArrowLeft': case 'KeyA': return 'left';
+          case 'ArrowRight': case 'KeyD': return 'right';
+          case 'Space': return 'drift';
+          default: return null;
+        }
+      }
+
+      function refreshTouchButtons() {
+        for (const k in touchState) touchState[k] = false;
+        activePointers.forEach(k => { if (k in touchState) touchState[k] = true; });
+        document.querySelectorAll('.t-btn').forEach(btn => {
+          btn.classList.toggle('pressed', !!touchState[btn.dataset.key]);
+        });
+      }
+
+      function init(onShortcut) {
+        window.addEventListener('keydown', (e) => {
+          Sound.init();
+          const mapped = mapKey(e.code);
+          if (mapped) {
+            e.preventDefault();
+            keys[mapped] = true;
+            return;
+          }
+          if (!e.repeat) {
+            if (e.code === 'KeyP' || e.code === 'Escape') onShortcut('pause');
+            else if (e.code === 'KeyR') onShortcut('restart');
+            else if (e.code === 'KeyM') onShortcut('mute');
+            else if (e.code === 'Enter') onShortcut('confirm');
+          }
+        }, { passive: false });
+
+        window.addEventListener('keyup', (e) => {
+          const mapped = mapKey(e.code);
+          if (mapped) keys[mapped] = false;
+        });
+
+        window.addEventListener('blur', clearAll);
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) clearAll();
+        });
+
+        // دعم اللمس المتعدد السلس للأزرار
+        document.querySelectorAll('.t-btn').forEach(btn => {
+          const action = btn.dataset.key;
+          btn.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            Sound.init();
+            btn.setPointerCapture(e.pointerId);
+            activePointers.set(e.pointerId, action);
+            refreshTouchButtons();
+          });
+          const end = (e) => {
+            activePointers.delete(e.pointerId);
+            refreshTouchButtons();
+          };
+          btn.addEventListener('pointerup', end);
+          btn.addEventListener('pointercancel', end);
+          btn.addEventListener('lostpointercapture', end);
+        });
+      }
+
+      function get() {
+        return {
+          up: keys.up || touchState.up,
+          down: keys.down || touchState.down,
+          left: keys.left || touchState.left,
+          right: keys.right || touchState.right,
+          drift: keys.drift || touchState.drift,
+        };
+      }
+
+      return { init, get, clearAll };
+    })();
+
+    /* =========================================================================
+       8. محرك اللعبة الرئيسي (الفيزياء، الذكاء الاصطناعي، الجزيئات، الرسم)
+       ========================================================================= */
+    const canvas = document.getElementById('game-canvas');
+    const ctx = canvas.getContext('2d', { alpha: false });
+    const miniCanvas = document.getElementById('minimap-canvas');
+    const miniCtx = miniCanvas.getContext('2d');
+
+    // حالة اللعبة
+    const state = {
+      lang: CONFIG.defaultLang,
+      mode: 'menu',          // 'menu' | 'countdown' | 'racing' | 'paused' | 'finished'
+      trackIndex: 0,
+      track: null,
+      builtTracks: [],
+      cars: [],
+      particles: [],
+      confetti: [],
+      camera: { x: 0, y: 0, shake: 0 },
+      raceTime: 0,
+      countdownTimer: 0,
+      lastCountdownStep: 4,
+      calloutTimer: 0,
+      animTime: 0,
+      touchVisible: false,
+      newRecord: false,
+      viewW: 540,
+      viewH: CONFIG.virtualHeight,
+      lastHudTick: 0,
+      finishTimeoutId: null,
+    };
+
+    // قراءة/حفظ أفضل الأوقات محلياً
+    const STORAGE_KEY = 'pixel_gp_records_v1';
+    function loadRecords() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
+      catch (_) { return {}; }
+    }
+    function saveRecord(trackId, lapMs) {
+      const rec = loadRecords();
+      if (!rec[trackId] || lapMs < rec[trackId]) {
+        rec[trackId] = lapMs;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(rec)); } catch (_) {}
+        return true;
+      }
+      return false;
+    }
+
+    // تنسيق الوقت (MM:SS.CC)
+    function formatTime(sec) {
+      if (sec == null || !isFinite(sec) || sec < 0) return '--:--.--';
+      const totalCs = Math.floor(sec * 100);
+      const cs = totalCs % 100;
+      const totalS = Math.floor(totalCs / 100);
+      const s = totalS % 60;
+      const m = Math.floor(totalS / 60);
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(cs).padStart(2, '0')}`;
+    }
+
+    // إنشاء السيارات الأربع على خط الانطلاق
+    function createCars(track, allAI) {
+      const defs = [
+        { key: 'ai1',    isPlayer: false, skill: CONFIG.ai.skillFactors[0], lane: -0.32, nameIdx: 0 },
+        { key: 'ai2',    isPlayer: false, skill: CONFIG.ai.skillFactors[1], lane:  0.30, nameIdx: 1 },
+        { key: 'ai3',    isPlayer: false, skill: CONFIG.ai.skillFactors[2], lane: -0.05, nameIdx: 2 },
+        { key: 'player', isPlayer: !allAI, skill: 0.96,                     lane:  0.18, nameIdx: -1 },
+      ];
+
+      return defs.map((d, i) => {
+        const off = track.gridOffsets[i];
+        return {
+          id: i,
+          key: d.key,
+          isPlayer: d.isPlayer,
+          isPlayerSlot: d.key === 'player',
+          nameIdx: d.nameIdx,
+          color: P[CONFIG.cars[d.key].body],
+          x: track.startX + off.dx,
+          y: track.startY + off.dy,
+          prevX: track.startX + off.dx,
+          prevY: track.startY + off.dy,
+          vx: 0,
+          vy: 0,
+          angle: 0,
+          steerVisual: 0,
+          braking: false,
+          drifting: false,
+          skidIntensity: 0,
+          surface: TILE.ASPHALT,
+          // بيانات التقدم واللفات
+          lap: 1,
+          passedStart: false,
+          sectorMask: 1,
+          closestWp: 0,
+          progress: off.dx / (track.spline.totalLen * track.ts),
+          lapStartTime: 0,
+          bestLap: null,
+          finished: false,
+          finishTime: null,
+          rank: i,
+          wrongWayTimer: 0,
+          // بيانات الذكاء الاصطناعي
+          aiWp: 2,
+          aiSkill: d.skill * track.def.aiSpeedMul,
+          aiLane: d.lane,
+          aiLaneTimer: 1 + i * 0.9,
+          stuckTimer: 0,
+          reverseTimer: 0,
+          // آثار الانزلاق المتصلة ومؤقت الدرفت
+          lastRearL: null,
+          lastRearR: null,
+          driftTimer: 0,
+          dustTimer: 0,
+          exhaustTimer: 0,
+        };
+      });
+    }
+
+    // معرفة نوع البلاطة أسفل إحداثي معين
+    function getTileAt(track, x, y) {
+      const gx = Math.floor(x / track.ts);
+      const gy = Math.floor(y / track.ts);
+      if (gx < 0 || gy < 0 || gx >= track.cols || gy >= track.rows) return TILE.WALL;
+      return track.grid[gy * track.cols + gx];
+    }
+
+    // حساب مدخلات الذكاء الاصطناعي لمتابعة نقاط المسار (Waypoints)
+    function computeAIInput(car, track, dt, leaderProgress) {
+      const wps = track.waypoints;
+      const n = wps.length;
+      const speed = Math.hypot(car.vx, car.vy);
+
+      // فحص إذا علقت السيارة أمام حاجز
+      if (speed < 18 && state.mode !== 'countdown') {
+        car.stuckTimer += dt;
+        if (car.stuckTimer > 1.1) {
+          car.reverseTimer = 0.55;
+          car.stuckTimer = 0;
+        }
+      } else {
+        car.stuckTimer = Math.max(0, car.stuckTimer - dt * 2);
+      }
+
+      if (car.reverseTimer > 0) {
+        car.reverseTimer -= dt;
+        const target = wps[car.aiWp];
+        const desired = Math.atan2(target.y - car.y, target.x - car.x);
+        const diff = wrapAngle(desired - car.angle);
+        return { up: false, down: true, left: diff > 0, right: diff < 0, drift: false, speedMul: 0.7 };
+      }
+
+      // تحديث نقطة المسار الحالية عند الاقتراب منها
+      const curWp = wps[car.aiWp];
+      const distCur = Math.hypot(curWp.x - car.x, curWp.y - car.y);
+      if (distCur < track.def.roadRadius * track.ts * 1.15) {
+        car.aiWp = (car.aiWp + 1) % n;
+      }
+
+      // تغيير بسيط في المسار الجانبي للتجاوز وعدم السير في طابور واحد
+      car.aiLaneTimer -= dt;
+      if (car.aiLaneTimer <= 0) {
+        car.aiLaneTimer = 2.4 + Math.random() * 2.5;
+        car.aiLane = (Math.random() - 0.5) * 0.75;
+      }
+
+      // تفادي خفيف للسيارات القريبة أمام الذكاء الاصطناعي
+      let avoidOffset = 0;
+      const fx = Math.cos(car.angle);
+      const fy = Math.sin(car.angle);
+      for (const other of state.cars) {
+        if (other === car) continue;
+        const dx = other.x - car.x;
+        const dy = other.y - car.y;
+        const d = Math.hypot(dx, dy);
+        if (d > 1 && d < 46) {
+          const fwd = dx * fx + dy * fy;
+          if (fwd > 4) {
+            const side = -fy * dx + fx * dy;
+            avoidOffset += (side >= 0 ? -1 : 1) * (1 - d / 46) * 16;
+          }
+        }
+      }
+
+      // نقطة استهداف متقدمة لقيادة أكثر سلاسة
+      const lookIdx = (car.aiWp + (speed > 165 ? 1 : 0)) % n;
+      const wp = wps[lookIdx];
+      const lanePx = car.aiLane * (track.def.roadRadius * track.ts * 0.48) + avoidOffset;
+      const tx = wp.x + wp.nx * lanePx;
+      const ty = wp.y + wp.ny * lanePx;
+
+      const targetAngle = Math.atan2(ty - car.y, tx - car.x);
+      const angleDiff = wrapAngle(targetAngle - car.angle);
+
+      // استشراف المنعطفات القادمة لتقليل السرعة بذكاء
+      const ahead1 = wps[(car.aiWp + 2) % n];
+      const ahead2 = wps[(car.aiWp + 4) % n];
+      const upcomingCurv = Math.max(wp.curv, ahead1.curv, ahead2.curv);
+      const turnSharpness = Math.abs(angleDiff);
+
+      // موازنة خفيفة (Rubber-banding) أثناء السباق الفعلي فقط
+      let rb = 1.0;
+      if (state.mode === 'racing' && !car.isPlayerSlot) {
+        const player = state.cars.find(c => c.isPlayerSlot);
+        if (player && !player.finished) {
+          const gap = player.progress - car.progress; // موجب يعني اللاعب متقدم
+          rb += Math.max(-0.045, Math.min(0.055, gap * CONFIG.ai.rubberBandStrength * 2.2));
+        }
+      }
+
+      let desiredMul = car.aiSkill * rb;
+      if (upcomingCurv > 0.085) desiredMul *= 0.72;
+      else if (upcomingCurv > 0.052) desiredMul *= 0.85;
+
+      const needBrake = (turnSharpness > 0.82 && speed > 125) || (upcomingCurv > 0.11 && speed > 175);
+      const needDrift = turnSharpness > 0.56 && speed > 145 && car.surface === TILE.ASPHALT;
+
+      return {
+        up: !needBrake,
+        down: needBrake,
+        left: angleDiff < -0.075,
+        right: angleDiff > 0.075,
+        drift: needDrift,
+        speedMul: desiredMul,
+      };
+    }
+
+    function wrapAngle(a) {
+      while (a > Math.PI) a -= Math.PI * 2;
+      while (a < -Math.PI) a += Math.PI * 2;
+      return a;
+    }
+
+    // تحديث فيزياء السيارة الواحدة
+    function updateCarPhysics(car, ctrl, track, dt) {
+      const ph = CONFIG.physics;
+      car.prevX = car.x;
+      car.prevY = car.y;
+
+      const tile = getTileAt(track, car.x, car.y);
+      car.surface = tile;
+
+      // معامل السرعة حسب نوع السطح
+      let surfMul = 1.0;
+      if (tile === TILE.CURB) surfMul = ph.curbSpeedFactor;
+      else if (tile === TILE.SAND) surfMul = ph.sandSpeedFactor;
+      else if (tile === TILE.OFFROAD) surfMul = track.def.theme === 'desert' ? ph.sandSpeedFactor : ph.grassSpeedFactor;
+
+      const maxSpd = ph.maxSpeed * surfMul * (ctrl.speedMul || 1.0);
+      const oldCos = Math.cos(car.angle);
+      const oldSin = Math.sin(car.angle);
+      const fwd0 = car.vx * oldCos + car.vy * oldSin;
+
+      const steerInput = (ctrl.right ? 1 : 0) - (ctrl.left ? 1 : 0);
+      car.steerVisual += (steerInput - car.steerVisual) * Math.min(1, dt * 16);
+
+      const isHandbrake = ctrl.drift && Math.abs(fwd0) > 62;
+      car.braking = (ctrl.down && fwd0 > 15) || isHandbrake;
+
+      // الانعطاف المتناسب مع السرعة (ينعكس عند الرجوع للخلف)
+      const speedFactor = Math.min(1, Math.abs(fwd0) / 52);
+      const highSpdTrim = 1 - Math.min(0.22, (Math.abs(fwd0) / ph.maxSpeed) * 0.22);
+      const dirSign = fwd0 >= -2 ? 1 : -1;
+      const turnMul = isHandbrake ? ph.driftTurnBoost : 1.0;
+      car.angle = wrapAngle(car.angle + steerInput * ph.turnRate * turnMul * speedFactor * highSpdTrim * dirSign * dt);
+
+      // تحليل السرعة في المحور الجديد للسيارة لإنتاج انزلاق بالقصور الذاتي الحقيقي
+      const nCos = Math.cos(car.angle);
+      const nSin = Math.sin(car.angle);
+      let fwd = car.vx * nCos + car.vy * nSin;
+      let lat = -car.vx * nSin + car.vy * nCos;
+
+      // التسارع والفرامل والرجوع للخلف
+      if (ctrl.up) {
+        const accelBoost = fwd < 0 ? ph.brakeForce : ph.accel * (surfMul * 0.58 + 0.42);
+        fwd += accelBoost * dt;
+      } else if (ctrl.down) {
+        if (fwd > 12) fwd -= ph.brakeForce * dt;
+        else fwd -= ph.accel * 0.65 * dt;
+      } else {
+        // احتكاك طبيعي عند رفع القدم عن الدواسة
+        const drag = ph.rollingDrag * (tile === TILE.OFFROAD ? 2.1 : 1.0) * dt;
+        if (Math.abs(fwd) <= drag) fwd = 0;
+        else fwd -= Math.sign(fwd) * drag;
+      }
+
+      // دفعة خروج خفيفة وممتعة عند إنهاء درفت متزن على الأسفلت
+      const onPaved = tile === TILE.ASPHALT || tile === TILE.CURB || tile === TILE.START;
+      if (isHandbrake && Math.abs(lat) > 28 && onPaved) {
+        car.driftTimer += dt;
+        fwd *= Math.max(0.75, 1 - ph.driftDrag * dt);
+      } else {
+        if (car.driftTimer > 0.4 && ctrl.up && onPaved) {
+          fwd = Math.min(maxSpd * 1.09, fwd + 22);
+          const bx = car.x - nCos * 14;
+          const by = car.y - nSin * 14;
+          for (let k = 0; k < 4; k++) {
+            spawnParticle(bx, by, -nCos * (45 + k * 15) + (Math.random() - 0.5) * 20, -nSin * (45 + k * 15) + (Math.random() - 0.5) * 20, 0.16, 3, k % 2 ? P.yellow : P.orange);
+          }
+        }
+        car.driftTimer = 0;
+      }
+
+      // تباطؤ سلس عند تجاوز أقصى سرعة للسطح (مثل الخروج للعشب بسرعة عالية)
+      if (fwd > maxSpd) {
+        fwd -= (fwd - maxSpd) * Math.min(1, dt * (onPaved ? 2.4 : 4.2));
+      }
+      if (fwd < -ph.reverseSpeed * surfMul) {
+        fwd = -ph.reverseSpeed * surfMul;
+      }
+
+      // تخميد السرعة الجانبية حسب التماسك (Grip)
+      const offroadSlip = !onPaved ? 0.62 : 1.0;
+      const grip = (isHandbrake ? ph.driftGrip : ph.normalGrip) * offroadSlip;
+      lat = Math.max(-115, Math.min(115, lat * Math.exp(-grip * dt)));
+
+      car.vx = nCos * fwd - nSin * lat;
+      car.vy = nSin * fwd + nCos * lat;
+
+      car.x += car.vx * dt;
+      car.y += car.vy * dt;
+
+      // التصادم مع جدران الحلبة والمياه والمدرج
+      resolveWallCollision(car, track);
+
+      // حساب شدة الانزلاق والغبار وآثار الإطارات
+      const absLat = Math.abs(lat);
+      const spd = Math.hypot(car.vx, car.vy);
+      const hardSkid = (isHandbrake && spd > 65) || (absLat > 40 && spd > 92) || (ctrl.down && fwd > 110);
+      car.drifting = hardSkid;
+      car.skidIntensity = hardSkid ? Math.min(1, (absLat / 85) + (isHandbrake ? 0.35 : 0.12)) : 0;
+
+      // رسم آثار الانزلاق المستمرة على طبقة الحلبة
+      const rearDist = -9;
+      const wheelSep = 6;
+      const rlx = car.x + nCos * rearDist - nSin * wheelSep;
+      const rly = car.y + nSin * rearDist + nCos * wheelSep;
+      const rrx = car.x + nCos * rearDist + nSin * wheelSep;
+      const rry = car.y + nSin * rearDist - nCos * wheelSep;
+
+      const onDirt = tile === TILE.OFFROAD || tile === TILE.SAND;
+      if ((hardSkid || (onDirt && spd > 65)) && car.lastRearL) {
+        const sg = track.skidCtx;
+        sg.fillStyle = onDirt
+          ? (track.def.theme === 'desert' || tile === TILE.SAND ? 'rgba(168,109,59,0.42)' : 'rgba(36,92,62,0.48)')
+          : 'rgba(24,20,37,0.38)';
+        stampPixelLine(sg, car.lastRearL.x, car.lastRearL.y, rlx, rly, 2);
+        stampPixelLine(sg, car.lastRearR.x, car.lastRearR.y, rrx, rry, 2);
+      }
+      car.lastRearL = { x: rlx, y: rly };
+      car.lastRearR = { x: rrx, y: rry };
+
+      // توليد جزيئات الغبار عند الخروج عن الأسفلت أو دخان الدرفت
+      car.dustTimer -= dt;
+      if (car.dustTimer <= 0 && spd > 38) {
+        if (onDirt) {
+          const isSand = tile === TILE.SAND || track.def.theme === 'desert';
+          const col = isSand ? (Math.random() < 0.6 ? P.sand : P.sandDark) : (Math.random() < 0.6 ? P.grassLight : P.sand);
+          spawnParticle(rlx, rly, -car.vx * 0.14 + (Math.random() - 0.5) * 26, -car.vy * 0.14 + (Math.random() - 0.5) * 26, 0.35 + Math.random() * 0.2, 3, col);
+          spawnParticle(rrx, rry, -car.vx * 0.14 + (Math.random() - 0.5) * 26, -car.vy * 0.14 + (Math.random() - 0.5) * 26, 0.35 + Math.random() * 0.2, 3, col);
+          car.dustTimer = 0.045;
+        } else if (hardSkid) {
+          const col = Math.random() < 0.65 ? P.white : P.asphaltLight;
+          spawnParticle(rlx, rly, (Math.random() - 0.5) * 18, (Math.random() - 0.5) * 18, 0.28, 2, col);
+          spawnParticle(rrx, rry, (Math.random() - 0.5) * 18, (Math.random() - 0.5) * 18, 0.28, 2, col);
+          car.dustTimer = 0.055;
+        }
+      }
+
+      // نفثات عادم صغيرة أثناء التسارع القوي
+      car.exhaustTimer -= dt;
+      if (ctrl.up && spd < 120 && car.exhaustTimer <= 0) {
+        const ex = car.x - nCos * 13;
+        const ey = car.y - nSin * 13;
+        spawnParticle(ex, ey, -nCos * 25 + (Math.random() - 0.5) * 10, -nSin * 25 + (Math.random() - 0.5) * 10, 0.18, 2, P.asphaltLight);
+        car.exhaustTimer = 0.12;
+      }
+    }
+
+    // رسم خط بكسل متقطع/صلب لآثار الانزلاق
+    function stampPixelLine(g, x0, y0, x1, y1, size) {
+      const dist = Math.hypot(x1 - x0, y1 - y0);
+      if (dist > 28) return; // تجنب خطوط طويلة عند إعادة الضبط
+      const steps = Math.max(1, Math.ceil(dist));
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        g.fillRect(Math.round(x0 + (x1 - x0) * t), Math.round(y0 + (y1 - y0) * t), size, size);
+      }
+    }
+
+    // معالجة التصادم المرن مع البلاطات الصلبة (WALL / WATER)
+    function resolveWallCollision(car, track) {
+      const r = CONFIG.physics.carRadius;
+      const ts = track.ts;
+      const minGx = Math.floor((car.x - r) / ts);
+      const maxGx = Math.floor((car.x + r) / ts);
+      const minGy = Math.floor((car.y - r) / ts);
+      const maxGy = Math.floor((car.y + r) / ts);
+      let hitStrength = 0;
+
+      for (let gy = minGy; gy <= maxGy; gy++) {
+        for (let gx = minGx; gx <= maxGx; gx++) {
+          const isSolid = gx < 0 || gy < 0 || gx >= track.cols || gy >= track.rows ||
+            track.grid[gy * track.cols + gx] === TILE.WALL ||
+            track.grid[gy * track.cols + gx] === TILE.WATER;
+          if (!isSolid) continue;
+
+          const rx = gx * ts;
+          const ry = gy * ts;
+          const nearX = Math.max(rx, Math.min(car.x, rx + ts));
+          const nearY = Math.max(ry, Math.min(car.y, ry + ts));
+          const dx = car.x - nearX;
+          const dy = car.y - nearY;
+          const d2 = dx * dx + dy * dy;
+
+          if (d2 < r * r) {
+            const d = Math.sqrt(d2) || 0.001;
+            const nx = dx / d;
+            const ny = dy / d;
+            const overlap = r - d;
+            car.x += nx * overlap;
+            car.y += ny * overlap;
+
+            const vn = car.vx * nx + car.vy * ny;
+            if (vn < 0) {
+              const impact = -vn;
+              hitStrength = Math.max(hitStrength, impact);
+              car.vx -= (1 + CONFIG.physics.wallBounce) * vn * nx;
+              car.vy -= (1 + CONFIG.physics.wallBounce) * vn * ny;
+              // احتكاك جانبي خفيف للانزلاق بمحاذاة الجدار دون توقف تام
+              car.vx *= 0.84;
+              car.vy *= 0.84;
+            }
+          }
+        }
+      }
+
+      // تصادم مع الأجسام الصلبة مثل المدرج
+      for (const box of track.solidBoxes) {
+        const nearX = Math.max(box.x, Math.min(car.x, box.x + box.w));
+        const nearY = Math.max(box.y, Math.min(car.y, box.y + box.h));
+        const dx = car.x - nearX;
+        const dy = car.y - nearY;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < r * r) {
+          const d = Math.sqrt(d2) || 0.001;
+          const nx = dx / d;
+          const ny = dy / d;
+          car.x += nx * (r - d);
+          car.y += ny * (r - d);
+          const vn = car.vx * nx + car.vy * ny;
+          if (vn < 0) {
+            hitStrength = Math.max(hitStrength, -vn);
+            car.vx = (car.vx - (1 + CONFIG.physics.wallBounce) * vn * nx) * 0.84;
+            car.vy = (car.vy - (1 + CONFIG.physics.wallBounce) * vn * ny) * 0.84;
+          }
+        }
+      }
+
+      if (hitStrength > 28) {
+        spawnSparks(car.x, car.y, Math.min(8, Math.ceil(hitStrength / 26)));
+        if (car.isPlayer && state.mode === 'racing') {
+          Sound.playCrash(hitStrength / 160);
+          state.camera.shake = Math.min(6, state.camera.shake + hitStrength / 42);
+        }
+      }
+    }
+
+    // تصادم السيارات ببعضها البعض
+    function resolveCarCollisions(cars) {
+      const minDist = CONFIG.physics.carRadius * 2.05;
+      for (let i = 0; i < cars.length; i++) {
+        for (let j = i + 1; j < cars.length; j++) {
+          const a = cars[i];
+          const b = cars[j];
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 > 0 && d2 < minDist * minDist) {
+            const d = Math.sqrt(d2);
+            const nx = dx / d;
+            const ny = dy / d;
+            const overlap = (minDist - d) * 0.5;
+            a.x -= nx * overlap;
+            a.y -= ny * overlap;
+            b.x += nx * overlap;
+            b.y += ny * overlap;
+
+            const rvx = b.vx - a.vx;
+            const rvy = b.vy - a.vy;
+            const vn = rvx * nx + rvy * ny;
+            if (vn < 0) {
+              const imp = -vn * 0.68;
+              a.vx -= imp * nx;
+              a.vy -= imp * ny;
+              b.vx += imp * nx;
+              b.vy += imp * ny;
+
+              if (-vn > 24) {
+                spawnSparks((a.x + b.x) * 0.5, (a.y + b.y) * 0.5, 5);
+                if ((a.isPlayer || b.isPlayer) && state.mode === 'racing') {
+                  Sound.playCrash(-vn / 140);
+                  state.camera.shake = Math.min(5, state.camera.shake + (-vn) / 55);
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // تحديث اللفات ونقاط التحقق والترتيب بدقة (يمنع الغش بالرجوع للخلف)
+    function updateProgressAndRankings(track, dt) {
+      const wps = track.waypoints;
+      const n = wps.length;
+      const band = track.def.roadRadius * track.ts + 46;
+      let justFinishedPlayer = null;
+      let aiJustFinished = false;
+
+      for (const car of state.cars) {
+        // البحث المحلي حول آخر نقطة مسار لتفادي التداخل عند المنعطفات القريبة
+        let bestIdx = car.closestWp;
+        let bestD2 = Infinity;
+        for (let off = -6; off <= 8; off++) {
+          const idx = (car.closestWp + off + n) % n;
+          const dx = car.x - wps[idx].x;
+          const dy = car.y - wps[idx].y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < bestD2) {
+            bestD2 = d2;
+            bestIdx = idx;
+          }
+        }
+        car.closestWp = bestIdx;
+
+        // تحديث قطاعات الحلبة الأربعة (0..3)
+        const frac = bestIdx / n;
+        const sector = Math.min(3, Math.floor(frac * 4));
+        if (sector === 1 && (car.sectorMask & 1)) car.sectorMask |= 2;
+        if (sector === 2 && (car.sectorMask & 2)) car.sectorMask |= 4;
+        if (sector === 3 && (car.sectorMask & 4)) car.sectorMask |= 8;
+
+        // فحص عبور خط البداية والنهاية من اليسار إلى اليمين
+        const crossedFwd = car.prevX < track.startX && car.x >= track.startX && Math.abs(car.y - track.startY) < band;
+        if (crossedFwd) {
+          if (!car.passedStart) {
+            car.passedStart = true;
+            car.sectorMask = 1;
+            car.lapStartTime = state.raceTime;
+          } else if (car.sectorMask === 15 && !car.finished) {
+            // حساب لحظة العبور الدقيقة بين الإطارين
+            const sub = (track.startX - car.prevX) / Math.max(0.001, car.x - car.prevX);
+            const exactTime = state.raceTime - (1 - sub) * dt;
+            const lapDur = exactTime - car.lapStartTime;
+            if (car.bestLap === null || lapDur < car.bestLap) {
+              car.bestLap = lapDur;
+            }
+            car.lapStartTime = exactTime;
+            car.sectorMask = 1;
+
+            if (car.lap >= CONFIG.laps) {
+              car.finished = true;
+              car.finishTime = exactTime;
+              if (car.isPlayer && state.mode === 'racing') {
+                justFinishedPlayer = car;
+              } else if (state.mode === 'finished') {
+                aiJustFinished = true;
+              }
+            } else {
+              car.lap++;
+              if (car.isPlayer && state.mode === 'racing') {
+                const isFinal = car.lap === CONFIG.laps;
+                Sound.playLap(isFinal);
+                const t = TEXT[state.lang];
+                const label = isFinal ? t.finalLap : t.lapMsg(car.lap, CONFIG.laps);
+                showCallout(`${label}  ${formatTime(lapDur)}`, isFinal ? P.orange : P.cyan, 1.65);
+              }
+            }
+          }
+        }
+
+        // حساب التقدم الكلي السلس للترتيب المباشر
+        if (!car.passedStart) {
+          car.progress = (car.x - track.startX) / (track.spline.totalLen * track.ts);
+        } else {
+          const cur = wps[bestIdx];
+          const nxt = wps[(bestIdx + 1) % n];
+          const segLen = Math.hypot(nxt.x - cur.x, nxt.y - cur.y) || 1;
+          const along = ((car.x - cur.x) * cur.tx + (car.y - cur.y) * cur.ty) / segLen;
+          let lapFrac = (bestIdx + Math.max(0, Math.min(1, along))) / n;
+          // منع قفزة الترتيب للحظة مباشرة قبل عبور خط النهاية
+          if (car.sectorMask === 15 && lapFrac < 0.2) lapFrac = 0.999;
+          car.progress = (car.lap - 1) + lapFrac;
+        }
+
+        // كشف القيادة بالاتجاه الخاطئ للاعب
+        if (car.isPlayer && state.mode === 'racing' && !car.finished) {
+          const wp = wps[bestIdx];
+          const dot = Math.cos(car.angle) * wp.tx + Math.sin(car.angle) * wp.ty;
+          const spd = Math.hypot(car.vx, car.vy);
+          if (dot < -0.45 && spd > 32) car.wrongWayTimer += dt;
+          else car.wrongWayTimer = Math.max(0, car.wrongWayTimer - dt * 2.5);
+        } else {
+          car.wrongWayTimer = 0;
+        }
+      }
+
+      // ترتيب السيارات (المنتهون أولاً حسب الوقت ثم المتسابقون حسب التقدم)
+      const sorted = [...state.cars].sort((a, b) => {
+        if (a.finished && b.finished) return a.finishTime - b.finishTime;
+        if (a.finished) return -1;
+        if (b.finished) return 1;
+        return b.progress - a.progress;
+      });
+      sorted.forEach((c, idx) => { c.rank = idx; });
+
+      if (justFinishedPlayer) {
+        onPlayerFinished(justFinishedPlayer);
+      } else if (aiJustFinished && !els.screenFinish.classList.contains('hidden')) {
+        populateFinishScreen();
+      }
+    }
+
+    // === الجزيئات (غبار، شرر، قصاصات احتفال) ===
+    function spawnParticle(x, y, vx, vy, life, size, color) {
+      if (state.particles.length >= CONFIG.maxParticles) state.particles.shift();
+      state.particles.push({ x, y, vx, vy, life, maxLife: life, size, color });
+    }
+
+    function spawnSparks(x, y, count) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const s = 45 + Math.random() * 95;
+        const col = Math.random() < 0.5 ? P.yellow : P.white;
+        spawnParticle(x, y, Math.cos(a) * s, Math.sin(a) * s, 0.16 + Math.random() * 0.12, 2, col);
+      }
+    }
+
+    function spawnConfettiBurst(x, y) {
+      const cols = [P.red, P.yellow, P.cyan, P.white, P.grassLight, P.orange];
+      for (let i = 0; i < 48; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const s = 35 + Math.random() * 140;
+        state.confetti.push({
+          x, y,
+          vx: Math.cos(a) * s,
+          vy: Math.sin(a) * s - 25,
+          life: 1.4 + Math.random() * 1.2,
+          color: cols[i % cols.length],
+          size: (i % 3 === 0) ? 4 : 3,
+        });
+      }
+    }
+
+    function updateParticles(dt) {
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const p = state.particles[i];
+        p.life -= dt;
+        if (p.life <= 0) { state.particles.splice(i, 1); continue; }
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vx *= Math.exp(-3.5 * dt);
+        p.vy *= Math.exp(-3.5 * dt);
+      }
+      for (let i = state.confetti.length - 1; i >= 0; i--) {
+        const c = state.confetti[i];
+        c.life -= dt;
+        if (c.life <= 0) { state.confetti.splice(i, 1); continue; }
+        c.x += c.vx * dt;
+        c.y += c.vy * dt;
+        c.vx *= Math.exp(-1.6 * dt);
+        c.vy *= Math.exp(-1.6 * dt);
+      }
+    }
+
+    // تحديث الكاميرا مع نظرة استباقية خفيفة باتجاه السرعة
+    function updateCamera(dt, snap = false) {
+      const track = state.track;
+      if (!track || !state.cars.length) return;
+      const focus = state.cars.find(c => c.isPlayerSlot) || state.cars[0];
+
+      const lookX = focus.vx * 0.24;
+      const lookY = focus.vy * 0.24;
+      let tx = focus.x + lookX - state.viewW * 0.5;
+      let ty = focus.y + lookY - state.viewH * 0.5;
+
+      // تثبيت الكاميرا داخل حدود الحلبة (أو توسيطها إذا كانت أصغر من الشاشة)
+      if (track.width <= state.viewW) tx = (track.width - state.viewW) * 0.5;
+      else tx = Math.max(0, Math.min(track.width - state.viewW, tx));
+
+      if (track.height <= state.viewH) ty = (track.height - state.viewH) * 0.5;
+      else ty = Math.max(0, Math.min(track.height - state.viewH, ty));
+
+      if (snap) {
+        state.camera.x = tx;
+        state.camera.y = ty;
+      } else {
+        const k = 1 - Math.exp(-7.5 * dt);
+        state.camera.x += (tx - state.camera.x) * k;
+        state.camera.y += (ty - state.camera.y) * k;
+      }
+
+      if (state.camera.shake > 0) {
+        state.camera.shake = Math.max(0, state.camera.shake - dt * 18);
+      }
+    }
+
+    /* =========================================================================
+       9. الرسم على عنصر Canvas (تعطيل التنعيم imageSmoothingEnabled = false)
+       ========================================================================= */
+    function render() {
+      const track = state.track;
+      if (!track) return;
+
+      ctx.imageSmoothingEnabled = false;
+      ctx.fillStyle = track.def.theme === 'coastal' ? P.blue : P.ink;
+      ctx.fillRect(0, 0, state.viewW, state.viewH);
+
+      const shakeX = state.camera.shake > 0 ? Math.round((Math.random() - 0.5) * state.camera.shake * 2) : 0;
+      const shakeY = state.camera.shake > 0 ? Math.round((Math.random() - 0.5) * state.camera.shake * 2) : 0;
+      const camX = Math.round(state.camera.x) + shakeX;
+      const camY = Math.round(state.camera.y) + shakeY;
+
+      ctx.save();
+      ctx.translate(-camX, -camY);
+
+      // 1) طبقة الحلبة الأساسية
+      ctx.drawImage(track.canvas, 0, 0);
+
+      // 2) أمواج المياه المتحركة
+      ctx.fillStyle = P.cyan;
+      const wt = state.animTime * 2.4;
+      for (const w of track.waterTiles) {
+        if (w.x < camX - 12 || w.x > camX + state.viewW + 12 || w.y < camY - 12 || w.y > camY + state.viewH + 12) continue;
+        const shift = Math.round(Math.sin(wt + w.phase) * 2);
+        ctx.fillRect(w.x + shift, w.y, 6, 2);
+      }
+
+      // 3) جمهور المدرجات المتحرك
+      const cheerSpeed = (state.mode === 'finished' || state.mode === 'countdown') ? 11 : 5;
+      for (const gs of track.grandstands) {
+        for (const f of gs.fans) {
+          if (f.x < camX - 8 || f.x > camX + state.viewW + 8 || f.y < camY - 8 || f.y > camY + state.viewH + 8) continue;
+          const bob = Math.sin(state.animTime * cheerSpeed + f.phase) > 0.35 ? -1 : 0;
+          ctx.fillStyle = P.ink;
+          ctx.fillRect(f.x - 1, f.y + bob + 2, 5, 3);
+          ctx.fillStyle = f.color;
+          ctx.fillRect(f.x, f.y + bob, 3, 4);
+        }
+      }
+
+      // 4) أعلام الحلبة الرفافة
+      for (const pr of track.props) {
+        if (pr.x < camX - 16 || pr.x > camX + state.viewW + 16 || pr.y < camY - 16 || pr.y > camY + state.viewH + 16) continue;
+        const wave = Math.sin(state.animTime * 7 + pr.phase) > 0 ? 1 : 0;
+        ctx.fillStyle = P.ink;
+        ctx.fillRect(pr.x, pr.y - 8, 2, 12);
+        ctx.fillStyle = P.white;
+        ctx.fillRect(pr.x, pr.y - 8, 1, 11);
+        ctx.fillStyle = pr.color;
+        ctx.fillRect(pr.x + 2, pr.y - 8, 4, 4);
+        ctx.fillRect(pr.x + 6, pr.y - 8 + wave, 3, 4);
+      }
+
+      // 5) طبقة آثار الانزلاق
+      ctx.drawImage(track.skidCanvas, 0, 0);
+
+      // 6) جزيئات الغبار والشرر
+      for (const p of state.particles) {
+        const s = Math.max(1, Math.ceil(p.size * (p.life / p.maxLife + 0.35)));
+        ctx.fillStyle = p.color;
+        ctx.fillRect(Math.round(p.x - s * 0.5), Math.round(p.y - s * 0.5), s, s);
+      }
+
+      // 7) السيارات (مع تدوير متدرج يحافظ على حدة البكسل)
+      const angleSteps = 64;
+      const stepRad = (Math.PI * 2) / angleSteps;
+      const shadow = Sprites.getShadow();
+
+      // الظلال أولاً
+      for (const car of state.cars) {
+        const qa = Math.round(car.angle / stepRad) * stepRad;
+        ctx.save();
+        ctx.translate(Math.round(car.x) + 2, Math.round(car.y) + 3);
+        ctx.rotate(qa);
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(shadow, -16, -16);
+        ctx.restore();
+      }
+
+      // هياكل السيارات بدقة 32x32
+      for (const car of state.cars) {
+        const qa = Math.round(car.angle / stepRad) * stepRad;
+        const spr = Sprites.getCar(car.key, car.steerVisual, car.braking);
+        ctx.save();
+        ctx.translate(Math.round(car.x), Math.round(car.y));
+        ctx.rotate(qa);
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(spr, -16, -16);
+        ctx.restore();
+
+        // سهم صغير مميز فوق سيارة اللاعب أثناء العد التنازلي وبداية السباق
+        if (car.isPlayer && (state.mode === 'countdown' || (state.mode === 'racing' && state.raceTime < 3.5))) {
+          const bounce = Math.round(Math.sin(state.animTime * 9) * 2);
+          const mx = Math.round(car.x);
+          const my = Math.round(car.y - 20 + bounce);
+          ctx.fillStyle = P.ink;
+          ctx.fillRect(mx - 4, my - 4, 8, 5);
+          ctx.fillRect(mx - 2, my + 1, 4, 2);
+          ctx.fillStyle = P.yellow;
+          ctx.fillRect(mx - 3, my - 3, 6, 3);
+          ctx.fillRect(mx - 1, my, 2, 2);
+        }
+      }
+
+      // 8) جسر خط البداية العلوي (تمر السيارات تحته!)
+      renderStartGantry(track);
+
+      // 9) قصاصات الاحتفال عند خط النهاية
+      for (const c of state.confetti) {
+        ctx.fillStyle = c.color;
+        ctx.fillRect(Math.round(c.x), Math.round(c.y), c.size, c.size);
+      }
+
+      ctx.restore();
+
+      // 10) رسم الخريطة المصغرة
+      if (state.mode === 'racing' || state.mode === 'countdown' || state.mode === 'paused') {
+        renderMinimap(track);
+      }
+    }
+
+    function renderStartGantry(track) {
+      const gx = track.startX - 5;
+      const top = track.lineTop - 8;
+      const bot = track.lineBot + 2;
+      const h = bot - top;
+
+      // ظل الجسر على الأسفلت
+      ctx.fillStyle = 'rgba(24,20,37,0.32)';
+      ctx.fillRect(gx + 6, top + 6, 10, h);
+
+      // الأعمدة الجانبية
+      ctx.fillStyle = P.ink;
+      ctx.fillRect(gx - 2, top - 4, 14, 9);
+      ctx.fillRect(gx - 2, bot - 3, 14, 9);
+      ctx.fillStyle = P.asphaltLight;
+      ctx.fillRect(gx, top - 2, 10, 5);
+      ctx.fillRect(gx, bot - 1, 10, 5);
+
+      // العارضة العلوية المتشابكة
+      ctx.fillStyle = P.ink;
+      ctx.fillRect(gx - 1, top, 12, h);
+      for (let py = top + 2; py < bot - 2; py += 6) {
+        const alt = (((py - top) / 6) | 0) % 2 === 0;
+        ctx.fillStyle = alt ? P.red : P.white;
+        ctx.fillRect(gx + 1, py, 8, Math.min(6, bot - 2 - py));
+      }
+
+      // إشارات الانطلاق الصغيرة المثبتة على الجسر
+      const midY = Math.round((top + bot) * 0.5);
+      ctx.fillStyle = P.ink;
+      ctx.fillRect(gx + 2, midY - 12, 6, 24);
+      for (let i = 0; i < 3; i++) {
+        let col = P.asphaltDark;
+        if (state.mode === 'countdown') {
+          const step = Math.ceil(state.countdownTimer);
+          if (3 - i >= step) col = P.red;
+        } else if (state.mode === 'racing' && state.raceTime < 2.2) {
+          col = P.grassLight;
+        }
+        ctx.fillStyle = col;
+        ctx.fillRect(gx + 3, midY - 10 + i * 8, 4, 4);
+      }
+    }
+
+    function renderMinimap(track) {
+      const m = track.minimapBase;
+      miniCtx.imageSmoothingEnabled = false;
+      miniCtx.drawImage(m.canvas, 0, 0);
+
+      for (const car of state.cars) {
+        const mx = Math.round(m.ox + (car.x / track.ts) * m.scale);
+        const my = Math.round(m.oy + (car.y / track.ts) * m.scale);
+        if (car.isPlayerSlot) {
+          miniCtx.fillStyle = P.white;
+          miniCtx.fillRect(mx - 3, my - 3, 7, 7);
+          miniCtx.fillStyle = P.red;
+          miniCtx.fillRect(mx - 2, my - 2, 5, 5);
+        } else {
+          miniCtx.fillStyle = P.ink;
+          miniCtx.fillRect(mx - 2, my - 2, 5, 5);
+          miniCtx.fillStyle = car.color;
+          miniCtx.fillRect(mx - 1, my - 1, 3, 3);
+        }
+      }
+    }
+
+    /* =========================================================================
+       10. التحكم بتدفق اللعبة والواجهة (UI / HUD / الشاشات)
+       ========================================================================= */
+    const els = {
+      hud: document.getElementById('hud'),
+      hudPos: document.getElementById('hud-pos'),
+      hudLap: document.getElementById('hud-lap'),
+      hudTime: document.getElementById('hud-time'),
+      hudBest: document.getElementById('hud-best'),
+      hudSpeed: document.getElementById('hud-speed'),
+      hudGear: document.getElementById('hud-gear'),
+      rpmBar: document.getElementById('rpm-bar'),
+      driftLamp: document.getElementById('drift-lamp'),
+      wrongWay: document.getElementById('wrong-way'),
+      centerBanner: document.getElementById('center-banner'),
+      countdownLights: document.getElementById('countdown-lights'),
+      calloutText: document.getElementById('callout-text'),
+      touchControls: document.getElementById('touch-controls'),
+      screenStart: document.getElementById('screen-start'),
+      screenPause: document.getElementById('screen-pause'),
+      screenFinish: document.getElementById('screen-finish'),
+      trackGrid: document.getElementById('track-grid'),
+      selectedTrackInfo: document.getElementById('selected-track-info'),
+      startLapsTag: document.getElementById('start-laps-tag'),
+      btnLangStart: document.getElementById('btn-lang-start'),
+      btnLangHud: document.getElementById('btn-lang-hud'),
+      btnMuteStart: document.getElementById('btn-mute-start'),
+      btnMuteHud: document.getElementById('btn-mute-hud'),
+      btnTouchToggle: document.getElementById('btn-touch-toggle'),
+      finishTrophy: document.getElementById('finish-trophy'),
+      finishPosText: document.getElementById('finish-pos-text'),
+      finishTrackName: document.getElementById('finish-track-name'),
+      finishRecordBadge: document.getElementById('finish-record-badge'),
+      finishTotalTime: document.getElementById('finish-total-time'),
+      finishBestLap: document.getElementById('finish-best-lap'),
+      standingsBody: document.getElementById('standings-body'),
+      btnNextTrack: document.getElementById('btn-next-track'),
+      sigs: [0, 1, 2].map(i => document.getElementById(`sig-${i}`)),
+    };
+
+    // بناء شرائط عداد الـ RPM العشرة
+    const rpmSegs = [];
+    for (let i = 0; i < 10; i++) {
+      const seg = document.createElement('span');
+      seg.className = 'rpm-seg';
+      els.rpmBar.appendChild(seg);
+      rpmSegs.push(seg);
+    }
+
+    function showCallout(text, color = P.yellow, duration = 1.2, showLights = false) {
+      els.calloutText.textContent = text;
+      els.calloutText.style.color = color;
+      els.countdownLights.classList.toggle('hidden', !showLights);
+      els.centerBanner.classList.remove('hidden');
+      state.calloutTimer = duration;
+    }
+
+    function hideCallout() {
+      els.centerBanner.classList.add('hidden');
+      els.countdownLights.classList.add('hidden');
+      state.calloutTimer = 0;
+    }
+
+    // تحديث حجم الكانفاس الافتراضي بما يحافظ على أسلوب البكسل الحاد
+    function handleResize() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const isNarrow = w < 640 && h > w;
+      const vh = isNarrow ? CONFIG.mobileVirtualHeight : CONFIG.virtualHeight;
+      const vw = Math.max(240, Math.round(vh * (w / Math.max(1, h))));
+      state.viewW = vw;
+      state.viewH = vh;
+      canvas.width = vw;
+      canvas.height = vh;
+      ctx.imageSmoothingEnabled = false;
+      updateCamera(0, true);
+    }
+
+    function getTrack(index) {
+      if (!state.builtTracks[index]) {
+        state.builtTracks[index] = buildTrack(TRACK_DEFS[index], index);
+      }
+      return state.builtTracks[index];
+    }
+
+    function selectTrack(index, refreshDemo = true) {
+      state.trackIndex = (index + TRACK_DEFS.length) % TRACK_DEFS.length;
+      state.track = getTrack(state.trackIndex);
+      if (refreshDemo && state.mode === 'menu') {
+        state.track.skidCtx.clearRect(0, 0, state.track.width, state.track.height);
+        state.cars = createCars(state.track, true); // سباق تجريبي حي في الخلفية!
+        state.particles.length = 0;
+        state.confetti.length = 0;
+        updateCamera(0, true);
+      }
+      renderTrackCards();
+    }
+
+    // بناء بطاقات الحلبات الثلاث مع معاينة مصغرة لكل حلبة
+    function renderTrackCards() {
+      const t = TEXT[state.lang];
+      const records = loadRecords();
+      els.trackGrid.innerHTML = '';
+
+      TRACK_DEFS.forEach((def, idx) => {
+        const built = getTrack(idx);
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'track-card' + (idx === state.trackIndex ? ' selected' : '');
+
+        const thumb = document.createElement('canvas');
+        thumb.width = 132;
+        thumb.height = 88;
+        thumb.className = 'track-thumb';
+        const tg = thumb.getContext('2d');
+        tg.imageSmoothingEnabled = false;
+        tg.drawImage(built.minimapBase.canvas, 0, 0);
+
+        const name = document.createElement('div');
+        name.className = 'track-name';
+        name.textContent = def.name[state.lang];
+
+        const diff = document.createElement('span');
+        diff.className = `track-diff diff-${def.diff}`;
+        diff.textContent = t.diff[def.diff];
+
+        const best = document.createElement('div');
+        best.className = 'track-best num';
+        best.textContent = records[def.id] ? formatTime(records[def.id]) : t.noRecord;
+
+        card.append(thumb, name, diff, best);
+        card.addEventListener('click', () => {
+          Sound.init();
+          Sound.playClick();
+          selectTrack(idx, true);
+        });
+        els.trackGrid.appendChild(card);
+      });
+
+      const cur = TRACK_DEFS[state.trackIndex];
+      els.selectedTrackInfo.textContent = t.trackMeta({ diffLabel: t.diff[cur.diff] });
+    }
+
+    // تطبيق اللغة (العربية RTL / الإنجليزية LTR)
+    function applyLanguage() {
+      const lang = state.lang;
+      const t = TEXT[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      document.title = lang === 'ar' ? 'بكسل جي بي | PIXEL GP' : 'PIXEL GP | Retro Racing';
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (typeof t[key] === 'string') el.textContent = t[key];
+      });
+
+      els.startLapsTag.textContent = t.lapsTag(CONFIG.laps);
+      els.btnLangStart.textContent = t.langBtn;
+      els.btnLangHud.textContent = t.langBtn;
+      updateMuteButtons();
+      renderTrackCards();
+      if (state.mode === 'finished') populateFinishScreen();
+      updateHUD(true);
+    }
+
+    function updateMuteButtons() {
+      const m = Sound.isMuted();
+      const label = m ? TEXT[state.lang].sfxOff : TEXT[state.lang].sfxOn;
+      [els.btnMuteStart, els.btnMuteHud].forEach(b => {
+        b.textContent = label;
+        b.classList.toggle('muted', m);
+      });
+    }
+
+    function setTouchVisible(visible) {
+      state.touchVisible = visible;
+      const showNow = visible && (state.mode === 'racing' || state.mode === 'countdown');
+      els.touchControls.classList.toggle('hidden', !showNow);
+      document.body.classList.toggle('touch-on', showNow);
+      els.btnTouchToggle.classList.toggle('active', visible);
+    }
+
+    // بدء سباق جديد
+    function startRace() {
+      if (state.finishTimeoutId) { clearTimeout(state.finishTimeoutId); state.finishTimeoutId = null; }
+      Sound.init();
+      Sound.playClick();
+      Input.clearAll();
+
+      state.track = getTrack(state.trackIndex);
+      state.track.skidCtx.clearRect(0, 0, state.track.width, state.track.height);
+      state.cars = createCars(state.track, false);
+      state.particles.length = 0;
+      state.confetti.length = 0;
+      state.raceTime = 0;
+      state.countdownTimer = 3.0;
+      state.lastCountdownStep = 4;
+      state.newRecord = false;
+      state.mode = 'countdown';
+
+      els.screenStart.classList.add('hidden');
+      els.screenPause.classList.add('hidden');
+      els.screenFinish.classList.add('hidden');
+      els.hud.classList.remove('hidden');
+      els.wrongWay.classList.add('hidden');
+      setTouchVisible(state.touchVisible);
+
+      els.sigs.forEach(s => s.className = 'sig-light');
+      showCallout(TEXT[state.lang].ready, P.white, 4, true);
+
+      updateCamera(0, true);
+      updateHUD(true);
+    }
+
+    function togglePause() {
+      if (state.mode === 'racing') {
+        state.mode = 'paused';
+        Input.clearAll();
+        els.screenPause.classList.remove('hidden');
+        setTouchVisible(state.touchVisible);
+        Sound.updateContinuous(false, 0, false, 0, 0);
+      } else if (state.mode === 'paused') {
+        state.mode = 'racing';
+        els.screenPause.classList.add('hidden');
+        setTouchVisible(state.touchVisible);
+      }
+    }
+
+    function goToMenu() {
+      if (state.finishTimeoutId) { clearTimeout(state.finishTimeoutId); state.finishTimeoutId = null; }
+      Sound.init();
+      Sound.playClick();
+      Input.clearAll();
+      state.mode = 'menu';
+      els.hud.classList.add('hidden');
+      els.screenPause.classList.add('hidden');
+      els.screenFinish.classList.add('hidden');
+      els.screenStart.classList.remove('hidden');
+      hideCallout();
+      setTouchVisible(state.touchVisible);
+      Sound.updateContinuous(false, 0, false, 0, 0);
+      selectTrack(state.trackIndex, true);
+    }
+
+    function onPlayerFinished(player) {
+      state.mode = 'finished';
+      Input.clearAll();
+      setTouchVisible(state.touchVisible);
+      els.wrongWay.classList.add('hidden');
+
+      // حفظ أفضل لفة قياسية للحلبة
+      if (player.bestLap != null) {
+        state.newRecord = saveRecord(state.track.def.id, player.bestLap);
+      }
+
+      // احتفال وموسيقى النهاية
+      spawnConfettiBurst(player.x, player.y);
+      Sound.playFinish(player.rank === 0);
+      showCallout(TEXT[state.lang].finish, P.yellow, 1.35);
+
+      // تحويل سيارة اللاعب للقيادة الآلية في لفة التهدئة
+      player.isPlayer = false;
+
+      // عرض شاشة النتائج بعد لحظة قصيرة ليرى اللاعب خط النهاية والاحتفال
+      state.finishTimeoutId = setTimeout(() => {
+        state.finishTimeoutId = null;
+        if (state.mode !== 'finished') return;
+        populateFinishScreen();
+        els.screenFinish.classList.remove('hidden');
+      }, 950);
+    }
+
+    function populateFinishScreen() {
+      const t = TEXT[state.lang];
+      const sorted = [...state.cars].sort((a, b) => a.rank - b.rank);
+      const player = state.cars.find(c => c.isPlayerSlot);
+
+      Sprites.drawTrophy(els.finishTrophy, player.rank);
+      els.finishPosText.textContent = t.finishTitle[player.rank] || t.ordinals[player.rank];
+      els.finishPosText.style.color = player.rank === 0 ? P.yellow : player.rank === 1 ? P.white : player.rank === 2 ? P.orange : P.asphaltLight;
+      els.finishTrackName.textContent = state.track.def.name[state.lang];
+      els.finishRecordBadge.classList.toggle('hidden', !state.newRecord);
+      els.finishTotalTime.textContent = formatTime(player.finishTime);
+      els.finishBestLap.textContent = formatTime(player.bestLap);
+
+      els.standingsBody.innerHTML = '';
+      sorted.forEach((car, i) => {
+        const tr = document.createElement('tr');
+        if (car.isPlayerSlot) tr.className = 'is-player';
+        const driverName = car.isPlayerSlot ? t.playerName : t.aiNames[car.nameIdx];
+
+        // تقدير زمن النهاية للمنافسين الذين لم يعبروا بعد
+        let timeText = t.racing;
+        if (car.finished) {
+          timeText = formatTime(car.finishTime);
+        } else if (player.finishTime != null) {
+          const remainLaps = Math.max(0.02, CONFIG.laps - car.progress);
+          const avgLap = player.finishTime / CONFIG.laps;
+          timeText = '~' + formatTime(player.finishTime + remainLaps * avgLap * 0.92);
+        }
+
+        tr.innerHTML = `
+          <td class="num">${i + 1}</td>
+          <td><span class="car-dot" style="background:${car.color}"></span>${driverName}</td>
+          <td class="num">${formatTime(car.bestLap)}</td>
+          <td class="num">${timeText}</td>
+        `;
+        els.standingsBody.appendChild(tr);
+      });
+
+      const hasNext = state.trackIndex < TRACK_DEFS.length - 1;
+      els.btnNextTrack.classList.toggle('hidden', !hasNext);
+    }
+
+    function updateHUD(force = false) {
+      if (!state.cars.length) return;
+      const now = performance.now();
+      if (!force && now - state.lastHudTick < 45) return;
+      state.lastHudTick = now;
+
+      const player = state.cars.find(c => c.isPlayerSlot);
+      if (!player) return;
+      const t = TEXT[state.lang];
+
+      els.hudPos.textContent = t.ordinals[player.rank] || '1';
+      els.hudPos.style.color = player.rank === 0 ? P.yellow : player.rank === 1 ? P.white : player.rank === 2 ? P.orange : P.red;
+      els.hudLap.textContent = `${Math.min(player.lap, CONFIG.laps)}/${CONFIG.laps}`;
+      els.hudTime.textContent = formatTime(player.finished ? player.finishTime : state.raceTime);
+      els.hudBest.textContent = formatTime(player.bestLap);
+
+      const speedPx = Math.hypot(player.vx, player.vy);
+      const kmh = Math.round(speedPx * CONFIG.speedDisplayScale);
+      els.hudSpeed.textContent = String(kmh);
+
+      const ratio = Math.min(1, speedPx / CONFIG.physics.maxSpeed);
+      const gear = Math.min(4, Math.max(1, Math.floor(ratio * 3.85) + 1));
+      els.hudGear.textContent = `G${gear}`;
+
+      const lit = Math.round(ratio * 10);
+      for (let i = 0; i < 10; i++) {
+        rpmSegs[i].className = 'rpm-seg' + (i < lit ? (i >= 8 ? ' on-high' : i >= 5 ? ' on-mid' : ' on-low') : '');
+      }
+
+      els.driftLamp.classList.toggle('active', player.drifting && state.mode === 'racing');
+      els.wrongWay.classList.toggle('hidden', !(player.wrongWayTimer > 0.55 && state.mode === 'racing'));
+    }
+
+    /* =========================================================================
+       11. حلقة التحديث الرئيسية (Fixed-clamped Delta Time Loop)
+       ========================================================================= */
+    let lastFrameTime = performance.now();
+
+    function step(dt) {
+      state.animTime += dt;
+      const track = state.track;
+      if (!track) return;
+
+      if (state.mode === 'paused') return;
+
+      // شاشة البداية: سباق استعراضي حي بالذكاء الاصطناعي
+      if (state.mode === 'menu') {
+        for (const car of state.cars) {
+          const ctrl = computeAIInput(car, track, dt, 0);
+          updateCarPhysics(car, ctrl, track, dt);
+        }
+        resolveCarCollisions(state.cars);
+        updateParticles(dt);
+        updateCamera(dt, false);
+        Sound.updateContinuous(false, 0, false, 0, 0);
+        return;
+      }
+
+      // العد التنازلي قبل الانطلاق (3 - 2 - 1 - انطلق!)
+      if (state.mode === 'countdown') {
+        state.countdownTimer -= dt;
+        const stepNum = Math.ceil(state.countdownTimer);
+        if (stepNum < state.lastCountdownStep && stepNum >= 1 && stepNum <= 3) {
+          state.lastCountdownStep = stepNum;
+          els.sigs.forEach((s, i) => {
+            s.className = 'sig-light' + (i < (4 - stepNum) ? ' red' : '');
+          });
+          showCallout(String(stepNum), P.yellow, 1.1, true);
+          Sound.playCountdown(false);
+        }
+
+        // السماح للاعب برفع صوت المحرك أثناء الانتظار
+        const inp = Input.get();
+        Sound.updateContinuous(true, inp.up ? 0.42 : 0.05, inp.up, 0, 0);
+        if (inp.up && Math.random() < 0.28) {
+          const pCar = state.cars.find(c => c.isPlayer);
+          if (pCar) spawnParticle(pCar.x - 14, pCar.y + (Math.random() - 0.5) * 4, -30, (Math.random() - 0.5) * 14, 0.22, 2, P.asphaltLight);
+        }
+
+        if (state.countdownTimer <= 0) {
+          state.mode = 'racing';
+          els.sigs.forEach(s => s.className = 'sig-light green');
+          showCallout(TEXT[state.lang].go, P.grassLight, 0.9, true);
+          Sound.playCountdown(true);
+          state.camera.shake = 2.2;
+        }
+        updateParticles(dt);
+        updateCamera(dt, false);
+        updateHUD();
+        return;
+      }
+
+      // السباق الفعلي أو لفة التهدئة بعد خط النهاية
+      if (state.mode === 'racing' || state.mode === 'finished') {
+        state.raceTime += dt;
+        const playerInput = Input.get();
+
+        for (const car of state.cars) {
+          const ctrl = car.isPlayer ? playerInput : computeAIInput(car, track, dt, 0);
+          updateCarPhysics(car, ctrl, track, dt);
+        }
+
+        resolveCarCollisions(state.cars);
+        updateProgressAndRankings(track, dt);
+        updateParticles(dt);
+        updateCamera(dt, false);
+
+        // تحديث الأصوات المستمرة حسب سيارة اللاعب
+        const pCar = state.cars.find(c => c.isPlayerSlot);
+        if (state.mode === 'racing' && pCar) {
+          const spd = Math.hypot(pCar.vx, pCar.vy);
+          const ratio = spd / CONFIG.physics.maxSpeed;
+          const off = (pCar.surface === TILE.OFFROAD || pCar.surface === TILE.SAND) ? Math.min(1, spd / 120) : 0;
+          Sound.updateContinuous(true, ratio, playerInput.up, pCar.skidIntensity, off);
+        } else {
+          Sound.updateContinuous(false, 0, false, 0, 0);
+        }
+
+        // مؤقت إخفاء رسالة منتصف الشاشة
+        if (state.calloutTimer > 0) {
+          state.calloutTimer -= dt;
+          if (state.calloutTimer <= 0) hideCallout();
+        }
+
+        updateHUD();
+      }
+    }
+
+    function gameLoop(now) {
+      const rawDt = (now - lastFrameTime) / 1000;
+      lastFrameTime = now;
+      // تقسيم الإطارات الكبيرة لمنع اختراق الجدران عند بطء الجهاز
+      const clampedDt = Math.min(0.05, Math.max(0, rawDt));
+      const subSteps = clampedDt > 0.024 ? 2 : 1;
+      const subDt = clampedDt / subSteps;
+      for (let i = 0; i < subSteps; i++) step(subDt);
+
+      render();
+      requestAnimationFrame(gameLoop);
+    }
+
+    /* =========================================================================
+       12. ربط الأحداث والتهيئة عند فتح الصفحة
+       ========================================================================= */
+    function bindEvents() {
+      const toggleLang = () => {
+        Sound.init();
+        Sound.playClick();
+        state.lang = state.lang === 'ar' ? 'en' : 'ar';
+        applyLanguage();
+      };
+      const toggleMute = () => {
+        Sound.toggleMute();
+        updateMuteButtons();
+      };
+
+      els.btnLangStart.addEventListener('click', toggleLang);
+      els.btnLangHud.addEventListener('click', toggleLang);
+      els.btnMuteStart.addEventListener('click', toggleMute);
+      els.btnMuteHud.addEventListener('click', toggleMute);
+
+      els.btnTouchToggle.addEventListener('click', () => {
+        Sound.init();
+        Sound.playClick();
+        setTouchVisible(!state.touchVisible);
+      });
+
+      document.getElementById('btn-start-race').addEventListener('click', startRace);
+      document.getElementById('btn-restart-hud').addEventListener('click', startRace);
+      document.getElementById('btn-pause-hud').addEventListener('click', () => { Sound.init(); Sound.playClick(); togglePause(); });
+      document.getElementById('btn-resume').addEventListener('click', () => { Sound.init(); Sound.playClick(); togglePause(); });
+      document.getElementById('btn-restart-pause').addEventListener('click', startRace);
+      document.getElementById('btn-menu-pause').addEventListener('click', goToMenu);
+      document.getElementById('btn-play-again').addEventListener('click', startRace);
+      document.getElementById('btn-menu-finish').addEventListener('click', goToMenu);
+      els.btnNextTrack.addEventListener('click', () => {
+        selectTrack(state.trackIndex + 1, false);
+        startRace();
+      });
+
+      Input.init((action) => {
+        if (action === 'pause') togglePause();
+        else if (action === 'restart' && (state.mode === 'racing' || state.mode === 'paused' || state.mode === 'finished')) startRace();
+        else if (action === 'mute') toggleMute();
+        else if (action === 'confirm' && state.mode === 'menu') startRace();
+      });
+
+      window.addEventListener('resize', handleResize);
+    }
+
+    // مزامنة ألوان CONFIG.palette تلقائياً مع متغيرات CSS عند تعديل الإعدادات
+    function syncPaletteToCSS() {
+      const root = document.documentElement.style;
+      const map = {
+        ink: '--c-ink',
+        asphaltDark: '--c-asphalt-dark',
+        asphalt: '--c-asphalt',
+        asphaltLight: '--c-asphalt-light',
+        white: '--c-white',
+        red: '--c-red',
+        redDark: '--c-red-dark',
+        grassDark: '--c-grass-dark',
+        grass: '--c-grass',
+        grassLight: '--c-grass-light',
+        sandDark: '--c-sand-dark',
+        sand: '--c-sand',
+        yellow: '--c-yellow',
+        orange: '--c-orange',
+        blue: '--c-blue',
+        cyan: '--c-cyan',
+      };
+      for (const [key, cssVar] of Object.entries(map)) {
+        if (P[key]) root.setProperty(cssVar, P[key]);
+      }
+    }
+
+    function boot() {
+      syncPaletteToCSS();
+      // تفعيل أزرار اللمس تلقائياً على أجهزة اللمس (الجوال/التابلت)
+      const isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || window.matchMedia('(pointer: coarse)').matches;
+      state.touchVisible = isTouch;
+
+      bindEvents();
+      selectTrack(0, true);
+      applyLanguage();
+      handleResize();
+      setTouchVisible(isTouch);
+      requestAnimationFrame(gameLoop);
+    }
+
+    boot();
+  </script>
+</body>
+</html>
